@@ -1,15 +1,2242 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-    <title>ГИДРОШТОРМ — Вырицкая ГЭС: оборона (с Петровичем)</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;800&family=Russo+One&display=swap&subset=cyrillic" rel="stylesheet" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ГИДРОШТОРМ — Вырицкая ГЭС: оборона (с Петровичем)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;800&family=Russo+One&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style>
+:root{--c:#7fe8ff;--c2:#2ea8ff;--warn:#ff5a5a;--ok:#3cffb0;--gold:#ffd84a}
+html,body{margin:0;height:100%;background:#000;font-family:'Exo 2','Segoe UI',system-ui,sans-serif;color:#e9fbff;overflow:hidden;user-select:none;-webkit-user-select:none}
+#gl{position:fixed;inset:0}
+#gl canvas{display:block}
+.off{display:none!important}
+.overlay{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-start;justify-content:center;background:radial-gradient(ellipse at center,rgba(4,30,40,.45),rgba(2,10,16,.92));backdrop-filter:blur(3px);padding:14px;overflow:auto}
+.panel{max-width:1060px;width:100%;margin:auto}
+.title{font-family:'Russo One',sans-serif;font-weight:400;font-size:clamp(42px,9vw,96px);line-height:1;letter-spacing:.05em;margin:0;background:linear-gradient(180deg,#f2feff 0%,#58d3ff 55%,#1b66e0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(60,180,255,.55))}
+.sub{color:#8fd8ea;letter-spacing:.28em;font-size:12px;text-transform:uppercase;margin:0 0 10px 4px}
+.lead{color:#bfe9f3;max-width:760px;line-height:1.5;margin:14px 0 18px;font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+.card{background:rgba(8,36,48,.62);border:1px solid rgba(127,232,255,.22);border-radius:12px;padding:12px 14px}
+.card h3{margin:0 0 8px;font-family:'Russo One',sans-serif;font-weight:400;font-size:13px;letter-spacing:.14em;color:var(--c)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13px;color:#cdeff6}
+kbd{background:#0c3342;border:1px solid #2b7690;border-bottom-width:2px;border-radius:5px;padding:1px 7px;font-family:inherit;font-weight:600;font-size:12px;color:#e8fcff;white-space:nowrap}
+.wl{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:12.5px;color:#cdeff6}
+.wl b{color:var(--c);font-weight:600}
+.btn{display:inline-block;cursor:pointer;border:0;font-family:'Russo One',sans-serif;font-size:20px;letter-spacing:.12em;color:#03222c;background:linear-gradient(180deg,#b9f6ff,#43c7ff);padding:14px 38px;border-radius:10px;box-shadow:0 0 28px rgba(67,199,255,.55),inset 0 -4px 0 rgba(0,70,110,.35);transition:transform .12s,filter .12s;margin:5px}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.btn.alt{background:linear-gradient(180deg,#ffe9a8,#ffb534);box-shadow:0 0 24px rgba(255,190,60,.45),inset 0 -4px 0 rgba(120,70,0,.35)}
+.btn.red{background:linear-gradient(180deg,#ffc2c2,#ff5a5a);box-shadow:0 0 24px rgba(255,90,90,.45),inset 0 -4px 0 rgba(120,0,0,.35)}
+.btn.small{font-size:14px;padding:8px 16px;border-radius:8px}
+.best{margin-left:18px;color:var(--gold);font-weight:600}
+.story{border-left:3px solid var(--gold);padding:6px 12px;background:rgba(40,30,0,.3);border-radius:0 8px 8px 0;color:#ffeeb0;font-size:13.5px;line-height:1.5;max-width:860px;margin:0 0 14px}
+.perk{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed rgba(127,232,255,.15);font-size:12.5px}
+.perk small{display:block;color:#8fd8ea;font-size:11px}
+.perk button{cursor:pointer;border:1px solid #ffd84a;background:rgba(255,216,74,.12);color:#ffe9a0;border-radius:7px;padding:4px 10px;font-family:inherit;font-weight:600;font-size:12px;white-space:nowrap}
+.perk button:disabled{opacity:.4;cursor:not-allowed}
+.rank{font-family:'Russo One',sans-serif;color:var(--gold);font-size:18px}
+/* HUD */
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;font-weight:600}
+#cross{position:absolute;left:50%;top:50%;width:0;height:0}
+#cross span{position:absolute;background:#e9fdff;box-shadow:0 0 3px #000;opacity:.9}
+#cross .a{left:-1px;top:-14px;width:2px;height:8px}#cross .b{left:-1px;top:6px;width:2px;height:8px}
+#cross .c{top:-1px;left:-14px;height:2px;width:8px}#cross .d{top:-1px;left:6px;height:2px;width:8px}
+#cross .dot{left:-1.5px;top:-1.5px;width:3px;height:3px;border-radius:50%}
+#hitm{position:absolute;left:-14px;top:-14px;width:28px;height:28px;opacity:0;transition:opacity .25s}
+#hitm.on{opacity:1;transition:none}
+#hitm::before,#hitm::after{content:"";position:absolute;left:13px;top:-3px;width:2px;height:34px;background:#fff;transform:rotate(45deg)}
+#hitm::after{transform:rotate(-45deg)}
+#hitm.kill::before,#hitm.kill::after{background:#ff4040;box-shadow:0 0 8px #f00}
+#hurt{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,30,30,.75));opacity:0}
+#hurt.on{animation:hurt .5s ease-out}
+@keyframes hurt{from{opacity:1}to{opacity:0}}
+#low{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(200,0,0,.45));opacity:0;transition:opacity .3s}
+#low.on{opacity:1;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.45}}
+#top{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.chip{background:rgba(5,28,38,.62);border:1px solid rgba(127,232,255,.28);border-radius:10px;padding:5px 14px;text-align:center;min-width:70px;backdrop-filter:blur(3px)}
+.chip small{display:block;font-size:9.5px;letter-spacing:.2em;color:#79cfe4}
+.chip b{font-family:'Russo One',sans-serif;font-weight:400;font-size:20px;color:#f1feff}
+#bossbar{position:absolute;top:74px;left:50%;transform:translateX(-50%);width:min(560px,66vw);text-align:center}
+#bossbar span{font-family:'Russo One',sans-serif;font-size:13px;letter-spacing:.2em;color:#ff9af0;text-shadow:0 0 8px #f0f}
+#bossbar .bb{position:relative;height:12px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.3);border-radius:6px;overflow:hidden;margin-top:3px}
+#bossfill{display:block;height:100%;background:linear-gradient(90deg,#b13cff,#ff4de1);width:100%;transition:width .15s}
+#bossfill.sh{background:linear-gradient(90deg,#ffb020,#ffe45a)}
+#bossbar .pip{position:absolute;top:0;bottom:0;width:2px;background:#fff;opacity:.8}
+#bosssub{font-size:11px;letter-spacing:.14em;color:#ffe9a0;margin-top:3px;height:14px}
+#banner{position:absolute;top:20%;left:0;right:0;text-align:center;opacity:0}
+#banner.on{animation:ban 3.4s ease-out}
+@keyframes ban{0%{opacity:0;transform:scale(1.25)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+#banner h2{margin:0;font-family:'Russo One',sans-serif;font-weight:400;font-size:clamp(30px,6vw,60px);letter-spacing:.12em;color:#eaffff;text-shadow:0 0 24px #28b4ff}
+#banner p{margin:4px 0 0;color:#a6e8f6;letter-spacing:.14em;font-size:14px;text-transform:uppercase}
+#pmsg{position:absolute;bottom:26%;left:0;right:0;text-align:center;font-size:17px;color:var(--ok);text-shadow:0 0 8px #000;opacity:0}
+#pmsg.on{animation:pm 2.2s ease-out}
+@keyframes pm{0%{opacity:0;transform:translateY(8px)}10%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
+#memeban{position:absolute;top:33%;left:0;right:0;text-align:center;opacity:0;text-shadow:0 0 12px #000}
+#memeban.on{animation:mb 4s ease-out}
+@keyframes mb{0%{opacity:0;transform:scale(.6) rotate(-4deg)}10%{opacity:1;transform:scale(1.08) rotate(1deg)}16%{transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+#memeic{font-size:64px;line-height:1}
+#memeban h3{margin:2px 0;font-family:'Russo One',sans-serif;font-weight:400;font-size:clamp(22px,4vw,38px);letter-spacing:.1em;color:var(--gold);text-shadow:0 0 18px rgba(255,180,0,.7)}
+#memeban p{margin:0 auto;max-width:560px;color:#fff6d0;font-size:14px}
+#buffs{position:absolute;left:18px;bottom:152px;display:flex;flex-direction:column;gap:4px}
+.buff{display:flex;align-items:center;gap:8px;background:rgba(5,28,38,.66);border:1px solid rgba(127,232,255,.25);border-radius:8px;padding:3px 10px;font-size:12px;min-width:150px}
+.buff i{font-style:normal;font-size:16px}.buff span{flex:1}.buff b{color:var(--gold)}
+.buff.gold{border-color:var(--gold)}
+#petro{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(60,40,0,.62);border:1px solid var(--gold);color:#ffe9a0;border-radius:10px;padding:5px 14px;font-size:13px;letter-spacing:.06em}
+#petro.dim{opacity:.4}
+#strobe{position:absolute;inset:0;opacity:0;mix-blend-mode:overlay}
+#hpbox{position:absolute;left:18px;bottom:18px;width:min(300px,42vw)}
+#hpbox small,#shockbox small{font-size:10px;letter-spacing:.22em;color:#79cfe4}
+#hpnum{font-family:'Russo One',sans-serif;font-size:34px;line-height:1;color:#f1feff;text-shadow:0 0 12px rgba(60,255,176,.5)}
+#hpbar{height:12px;margin-top:5px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.3);border-radius:7px;overflow:hidden}
+#hpfill{height:100%;width:100%;background:linear-gradient(90deg,#14c28a,#3cffb0);transition:width .15s}
+#hpfill.low{background:linear-gradient(90deg,#d01818,#ff5a5a)}
+#shockbox{position:absolute;left:18px;bottom:98px;width:min(300px,42vw)}
+#shockbox div{height:10px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:6px;overflow:hidden;margin-top:3px}
+#shockfill{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2b8cff,#9fe8ff)}
+#shockfill.rdy{box-shadow:0 0 10px #9fe8ff}
+#wbox{position:absolute;right:18px;bottom:16px;text-align:right}
+#slots{display:flex;gap:5px;justify-content:flex-end;margin-bottom:8px;flex-wrap:wrap}
+.slot{position:relative;width:62px;height:46px;border-radius:8px;background:rgba(5,28,38,.6);border:1px solid rgba(127,232,255,.22);text-align:center;opacity:.65;padding-top:3px;box-sizing:border-box}
+.slot b{position:absolute;left:5px;top:2px;font-size:10px;color:#79cfe4}
+.slot span{display:block;margin-top:9px;font-size:11px;font-weight:800;letter-spacing:.06em;color:#dff9ff}
+.slot i{display:block;font-style:normal;font-size:10px;color:#9fd8e6}
+.slot.on{opacity:1;border-color:var(--wc,#7fe8ff);box-shadow:0 0 14px var(--wc,#7fe8ff),inset 0 0 10px rgba(127,232,255,.2);background:rgba(10,54,72,.8)}
+.slot.empty span,.slot.empty i{color:#ff7a7a}
+#wname{font-family:'Russo One',sans-serif;font-size:14px;letter-spacing:.1em;color:var(--wc,#9ff3ff)}
+#ammo{font-family:'Russo One',sans-serif;line-height:1}
+#mag{font-size:56px;color:#f4feff;text-shadow:0 0 16px rgba(127,232,255,.5)}
+#res{font-size:24px;color:#8fd8ea;margin-left:6px}
+#reload{font-size:13px;letter-spacing:.3em;color:var(--gold);height:16px}
+#radar{position:absolute;right:14px;top:12px;width:176px;height:176px;border-radius:50%;border:2px solid rgba(127,232,255,.4);box-shadow:0 0 18px rgba(0,0,0,.5)}
+#qbox{position:absolute;left:18px;top:12px;width:min(300px,40vw)}
+#qbox h4{margin:0 0 5px;font:400 11px 'Russo One',sans-serif;letter-spacing:.2em;color:var(--gold)}
+.q{background:rgba(5,28,38,.66);border:1px solid rgba(255,216,74,.25);border-left:3px solid var(--gold);border-radius:8px;padding:6px 10px;margin-bottom:6px;font-size:12px;color:#cdeff6}
+.q b{display:block;color:#fff6c8;font-size:13px}
+.q em{font-style:normal;color:#ffd84a;float:right}
+.q .bar{height:5px;background:rgba(0,0,0,.5);border-radius:3px;margin-top:4px;overflow:hidden}
+.q .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb020,#ffe45a)}
+#radio{position:absolute;left:50%;bottom:30%;transform:translateX(-50%);width:min(640px,86vw);display:flex;gap:10px;align-items:center;background:rgba(10,24,10,.78);border:1px solid #6fd06f;border-radius:10px;padding:8px 14px;opacity:0;transition:opacity .35s}
+#radio.on{opacity:1}
+#radio i{font-style:normal;font-size:30px}
+#radio small{display:block;color:#8fe08f;font-size:10px;letter-spacing:.2em}
+#radio span{font-size:14px;color:#eaffea}
+.hint{position:absolute;bottom:6px;right:50%}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="gl"></div>
+
+<div id="hud" class="off">
+  <div id="low"></div><div id="hurt"></div>
+  <div id="cross"><span class="a"></span><span class="b"></span><span class="c"></span><span class="d"></span><span class="dot"></span><div id="hitm"></div></div>
+  <div id="top">
+    <div class="chip"><small>ВОЛНА</small><b id="wave">1</b></div>
+    <div class="chip"><small>ВРАГОВ</small><b id="rem">0</b></div>
+    <div class="chip"><small>ОЧКИ</small><b id="score">0</b></div>
+    <div class="chip"><small>УБИТО</small><b id="kills">0</b></div>
+    <div class="chip"><small>ПРЕМИЯ ₽</small><b id="rub">0</b></div>
+  </div>
+  <div id="qbox"><h4>📋 НАРЯД-ДОПУСК</h4><div id="qlist"></div></div>
+  <div id="bossbar" class="off"><span id="bossname"></span><div class="bb"><i id="bossfill"></i><s class="pip" style="left:66%"></s><s class="pip" style="left:33%"></s></div><div id="bosssub"></div></div>
+  <div id="banner"><h2 id="bt"></h2><p id="bs"></p></div>
+  <div id="pmsg"></div>
+  <div id="radio"><i>📻</i><div><small id="radioWho">ДИСПЕТЧЕР</small><span id="radioTxt"></span></div></div>
+  <div id="memeban"><div id="memeic"></div><h3 id="memet"></h3><p id="memes"></p></div>
+  <div id="buffs"></div>
+  <div id="petro">📞 ПЕТРОВИЧ ×1 · F</div>
+  <div id="strobe"></div>
+  <div id="shockbox"><small>ШОК-ВОЛНА · E / ПКМ</small><div><i id="shockfill"></i></div></div>
+  <div id="hpbox"><small>ЦЕЛОСТНОСТЬ</small><div id="hpnum">100</div><div id="hpbar"><div id="hpfill"></div></div></div>
+  <div id="wbox">
+    <div id="slots"></div>
+    <div id="wname">—</div>
+    <div id="ammo"><span id="mag">0</span><span id="res">/ 0</span></div>
+    <div id="reload"></div>
+  </div>
+  <canvas id="radar" width="176" height="176"></canvas>
+</div>
+
+<div id="menu" class="overlay">
+  <div class="panel">
+    <p class="sub">Вырицкая ГЭС · Оборона</p>
+    <h1 class="title">ГИДРОШТОРМ</h1>
+    <p class="story">📻 <b>Диспетчер Тётя Люда:</b> «Михалыч, ты опять на смене? Тогда слушай: у плотины прорыв, вода ожила и лезет из реки, водосброса и водохранилища! Отбей <b>15 волн</b> и победи трёх Повелителей Потока — и ГЭС спасена. По ходу смены я буду раздавать <b>наряды-допуски</b>: сделаешь — получишь премию ₽. Премию можно потратить в лавке у Ашота. Удачи, и каску надень!»</p>
+    <div class="grid2">
+      <div class="card"><h3>УПРАВЛЕНИЕ</h3>
+        <div class="keys">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>ходьба</span>
+          <span><kbd>Shift</kbd></span><span>бег</span>
+          <span><kbd>Пробел</kbd></span><span>прыжок</span>
+          <span><kbd>ЛКМ</kbd></span><span>огонь</span>
+          <span><kbd>1</kbd>–<kbd>7</kbd> · <kbd>колесо</kbd></span><span>выбор оружия</span>
+          <span><kbd>Q</kbd></span><span>прошлое оружие</span>
+          <span><kbd>R</kbd></span><span>перезарядка</span>
+          <span><kbd>V</kbd></span><span>покрутить пушку 😎</span>
+          <span><kbd>E</kbd> / <kbd>ПКМ</kbd></span><span>шоковая волна</span>
+          <span><kbd>F</kbd></span><span>позвать Петровича 📞</span>
+          <span><kbd>Esc</kbd></span><span>пауза / выход в меню</span>
+        </div>
+        <h3 style="margin-top:14px">АРСЕНАЛ</h3>
+        <div class="wl">
+          <span><b>1</b> Электроразрядник</span><span><b>5</b> Миниган «Ураган»</span>
+          <span><b>2</b> Дробовик «Шквал»</span><span><b>6</b> Тесла-пушка «Гроза»</span>
+          <span><b>3</b> Рельсотрон «Гаусс»</span><span><b>7</b> Плазмомёт «Вихрь»</span>
+          <span><b>4</b> Ракетомёт «Цунами»</span><span></span>
+        </div>
+      </div>
+      <div class="card"><h3>МЕМ-БОНУСЫ</h3>
+        <div class="wl" style="font-size:12px">
+          <span>📞 номер Петровича</span><span>🍜 дошик — лечит</span><span>🌯 шаурма +30 HP</span><span>🥓 сало — щит</span>
+          <span>🍺 пивасик — урон ×2</span><span>🏎️ тапок в пол</span><span>🐈 кот Барсик — удача</span><span>🌾 гречка — патроны</span>
+        </div>
+        <p style="margin:8px 0 0;font-size:12px;color:#9fd8e6">Случайные события: обеденный перерыв, аванс, гречневый дождь, штраф от Ростехнадзора, «Поехали!», хардбасс и бомбёжка дяди Васи.</p>
+        <h3 style="margin-top:14px">ВРАГИ</h3>
+        <div class="wl" style="grid-template-columns:1fr;font-size:12px">
+          <span style="color:#5fd0ff">● Капля-бегунок — бросается и взрывается</span>
+          <span style="color:#3a8dff">● Водный элементаль — стреляет сгустками</span>
+          <span style="color:#18d9b6">● Гидро-голем — сокрушительный удар</span>
+          <span style="color:#ff4de1">● Повелитель Потока — босс каждой 5-й волны: 3 фазы, барьер с насосами, волны, гейзеры, рывок и лазер</span>
+        </div>
+        <p style="margin:8px 0 0;font-size:12px;color:#9fd8e6">Бейте в светящееся ядро — урон ×2.</p>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="card"><h3>📖 ТРУДОВАЯ КНИЖКА</h3>
+        <div class="rank" id="rankLine">Стажёр</div>
+        <div style="font-size:13px;color:#cdeff6;margin-top:4px" id="bookLine"></div>
+        <div style="font-size:12px;color:#9fd8e6;margin-top:6px" id="rankNext"></div>
+      </div>
+      <div class="card"><h3>🛒 ЛАВКА У АШОТА (₽: <span id="shopRub" style="color:var(--gold)">0</span>)</h3><div id="shop"></div></div>
+    </div>
+    <div style="margin-top:22px"><button class="btn" id="btnStart">В БОЙ</button><span class="best" id="bestMenu"></span></div>
+  </div>
+</div>
+
+<div id="pause" class="overlay off">
+  <div class="panel" style="text-align:center;max-width:620px">
+    <h1 class="title" style="font-size:clamp(36px,7vw,64px)">ПАУЗА</h1>
+    <p class="lead" style="margin:14px auto 22px" id="pauseInfo">Кликните, чтобы вернуться в бой.</p>
+    <div><button class="btn" id="btnResume">ПРОДОЛЖИТЬ</button></div>
+    <div><button class="btn alt small" id="btnRestart">НАЧАТЬ ЗАНОВО</button><button class="btn red small" id="btnMenu">ВЫЙТИ В МЕНЮ</button></div>
+    <p style="font-size:12px;color:#8fd8ea;margin-top:10px">При выходе в меню заработанная премия ₽ сохраняется.</p>
+  </div>
+</div>
+
+<div id="dead" class="overlay off">
+  <div class="panel" style="text-align:center;max-width:680px">
+    <h1 class="title" style="font-size:clamp(36px,7vw,70px);filter:drop-shadow(0 0 18px rgba(255,60,60,.6));background:linear-gradient(180deg,#ffe0e0,#ff5a5a 60%,#a01010);-webkit-background-clip:text;background-clip:text">ПЛОТИНУ ПРОРВАЛО</h1>
+    <p class="lead" id="deadInfo" style="margin:14px auto 22px"></p>
+    <div><button class="btn" id="btnAgain">ЕЩЁ РАЗ</button><button class="btn alt" id="btnMenu2">В МЕНЮ</button></div>
+  </div>
+</div>
+
+<div id="win" class="overlay off">
+  <div class="panel" style="text-align:center;max-width:700px">
+    <h1 class="title" style="font-size:clamp(34px,6.5vw,66px);background:linear-gradient(180deg,#fffbe0,#ffd84a 60%,#d08000);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 18px rgba(255,200,60,.6))">СМЕНА ЗАКРЫТА!</h1>
+    <p class="lead" id="winInfo" style="margin:14px auto 22px"></p>
+    <div><button class="btn" id="btnCont">ПРОДОЛЖИТЬ СМЕНУ (∞)</button><button class="btn alt" id="btnMenu3">В МЕНЮ</button></div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* ───────────────────────── Утилиты и константы ───────────────────────── */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = (t) => t * t * (3 - 2 * t);
+
+const FLOOR = -0.3, BANK = 3.4, BRIDGE = 7.43, ROOF = 9.14, LAKE = 5.95;
+const MAPX = 60, MAPZN = -46, MAPZP = 52;
+const PLAYER_R = 0.35, PLAYER_H = 1.8, EYE = 1.65, STEP = 0.55, GRAVITY = 24;
+const SHOCK_CD = 9, SHOCK_R = 12;
+const SAVE_KEY = 'gidroshtorm-v3';
+const EMOJI_FONT = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+
+// Глобальные модификаторы (меняются мем-бонусами и событиями)
+const MOD = { speed: 1, dmg: 1, fireRate: 1, score: 1, gravity: 1, enemySpeed: 1, luck: 1, drunk: 0, strobe: 0 };
+const resetMods = () => { MOD.speed = 1; MOD.dmg = 1; MOD.fireRate = 1; MOD.score = 1; MOD.gravity = 1; MOD.enemySpeed = 1; MOD.luck = 1; MOD.drunk = 0; MOD.strobe = 0; };
+
+function raySphere(ox, oy, oz, dx, dy, dz, cx, cy, cz, r) {
+  const lx = cx - ox, ly = cy - oy, lz = cz - oz;
+  const tca = lx * dx + ly * dy + lz * dz;
+  const d2 = lx * lx + ly * ly + lz * lz - tca * tca;
+  if (d2 > r * r) return -1;
+  const thc = Math.sqrt(r * r - d2);
+  let t = tca - thc;
+  if (t < 0) t = tca + thc;
+  return t;
+}
+
+let seed = 44;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+/* ───────────────────────── Сохранение / прокачка ───────────────────────── */
+const PERKS = [
+  { id: 'hp', icon: '⛑️', name: 'Каска от Петровича', desc: '+10 к максимальному здоровью', max: 5, price: (l) => 150 + l * 150 },
+  { id: 'ammo', icon: '📦', name: 'Склад Ашота', desc: '+15% к стартовому боезапасу', max: 5, price: (l) => 120 + l * 120 },
+  { id: 'phone', icon: '📱', name: 'Вторая сим-карта', desc: '+1 номер Петровича на старте', max: 2, price: (l) => 300 + l * 300 },
+  { id: 'shock', icon: '⚡', name: 'Усиленный хардбасс', desc: 'Шок-волна перезаряжается на 1.2с быстрее', max: 4, price: (l) => 200 + l * 200 },
+];
+const RANKS = [[0, 'Стажёр'], [300, 'Слесарь 3 разряда'], [1000, 'Мастер смены'], [2500, 'Начальник цеха'], [6000, 'Главный инженер'], [12000, 'Легенда Вырицы']];
+const Save = {
+  d: { best: 0, rub: 0, total: 0, wins: 0, quests: 0, bosses: 0, perks: { hp: 0, ammo: 0, phone: 0, shock: 0 } },
+  load() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) { Object.assign(this.d, s); this.d.perks = Object.assign({ hp: 0, ammo: 0, phone: 0, shock: 0 }, s.perks); } } catch (e) {} },
+  save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.d)); } catch (e) {} },
+  rank() { let r = RANKS[0], nx = null; for (let i = 0; i < RANKS.length; i++) { if (this.d.total >= RANKS[i][0]) { r = RANKS[i]; nx = RANKS[i + 1] || null; } } return { name: r[1], next: nx }; },
+};
+Save.load();
+
+/* ───────────────────────── Процедурные текстуры ───────────────────────── */
+function makeTexture(kind) {
+  const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d'), size = 256;
+  canvas.width = canvas.height = size;
+  ctx.fillStyle = '#d9d9d9'; ctx.fillRect(0, 0, size, size);
+  if (kind === 'brick') {
+    ctx.fillStyle = '#b9b9b9'; ctx.fillRect(0, 0, size, size);
+    for (let r = 0; r < 16; r++) for (let o = -1; o < 8; o++) {
+      ctx.fillStyle = 'hsl(' + (15 + rnd() * 12) + ' 26% ' + (60 + rnd() * 16) + '%)';
+      ctx.fillRect(o * 32 + (r % 2) * 16 + 1, r * 16 + 1, 30, 14);
+    }
+  }
+  if (kind === 'wall') for (let r = 0; r < 40; r++) { ctx.fillStyle = 'rgba(40,34,24,.04)'; ctx.fillRect(rnd() * 256, rnd() * 256, 3 + rnd() * 8, 20 + rnd() * 70); }
+  const layers = kind === 'water' ? [[4, 0.34], [8, 0.26], [16, 0.16]] : kind === 'brick' ? [[4, 0.07], [8, 0.07], [16, 0.06]] : [[4, 0.22], [8, 0.2], [16, 0.15], [32, 0.1]];
+  for (const [r, a] of layers) {
+    const c = document.createElement('canvas'); c.width = c.height = r;
+    const cx = c.getContext('2d'), img = cx.createImageData(r, r);
+    for (let l = 0; l < img.data.length; l += 4) { const h = 70 + rnd() * 120; img.data[l] = img.data[l + 1] = img.data[l + 2] = h; img.data[l + 3] = 255; }
+    cx.putImageData(img, 0, 0);
+    ctx.globalAlpha = a; ctx.imageSmoothingEnabled = true; ctx.drawImage(c, 0, 0, size, size);
+  }
+  ctx.globalAlpha = 1;
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  return tex;
+}
+let _glowTex = null;
+function glowTexture() {
+  if (_glowTex) return _glowTex;
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  const g = x.createRadialGradient(64, 64, 2, 64, 64, 62);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.65)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  _glowTex = new THREE.CanvasTexture(c); _glowTex.colorSpace = THREE.SRGBColorSpace; return _glowTex;
+}
+
+/* ───────────────────────── Коллизии (оси-выровненные коробки) ───────────────────────── */
+class Colliders {
+  constructor() { this.boxes = []; }
+  add(x0, x1, y0, y1, z0, z1) { this.boxes.push({ x0, x1, y0, y1, z0, z1 }); }
+  groundAt(x, z, maxY, pad = 0.15) {
+    let g = FLOOR;
+    for (const b of this.boxes) if (b.y1 > g && b.y1 <= maxY && x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad) g = b.y1;
+    return g;
+  }
+  ceilAt(x, z, fromY, pad = 0.15) {
+    let c = Infinity;
+    for (const b of this.boxes) if (b.y0 >= fromY - 0.02 && b.y0 < c && x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad) c = b.y0;
+    return c;
+  }
+  pushOut(p, r, h, limitY) {
+    for (let iter = 0; iter < 3; iter++) {
+      let moved = false;
+      for (const b of this.boxes) {
+        if (b.y1 <= limitY || b.y0 >= p.y + h) continue;
+        const cx = clamp(p.x, b.x0, b.x1), cz = clamp(p.z, b.z0, b.z1);
+        const ddx = p.x - cx, ddz = p.z - cz, d2 = ddx * ddx + ddz * ddz;
+        if (d2 >= r * r) continue;
+        moved = true;
+        if (d2 > 1e-9) { const d = Math.sqrt(d2), push = r - d; p.x += (ddx / d) * push; p.z += (ddz / d) * push; }
+        else {
+          const pxn = p.x - b.x0 + r, pxp = b.x1 - p.x + r, pzn = p.z - b.z0 + r, pzp = b.z1 - p.z + r, m = Math.min(pxn, pxp, pzn, pzp);
+          if (m === pxn) p.x -= pxn; else if (m === pxp) p.x += pxp; else if (m === pzn) p.z -= pzn; else p.z += pzp;
+        }
+      }
+      if (!moved) break;
+    }
+  }
+  moveCircle(p, dx, dz, r, h, limitY) { p.x += dx; p.z += dz; this.pushOut(p, r, h, limitY); }
+  unstick(p) {
+    for (const b of this.boxes) if (p.x > b.x0 && p.x < b.x1 && p.z > b.z0 && p.z < b.z1 && p.y + 0.4 > b.y0 && p.y + 0.4 < b.y1) { p.y = b.y1; return true; }
+    return false;
+  }
+  climbTarget(p, r, limitY, maxTop) {
+    let t = -Infinity;
+    for (const b of this.boxes) {
+      if (b.y1 <= limitY || b.y1 > maxTop) continue;
+      const cx = clamp(p.x, b.x0, b.x1), cz = clamp(p.z, b.z0, b.z1);
+      if ((p.x - cx) ** 2 + (p.z - cz) ** 2 < (r + 0.25) ** 2 && b.y0 < p.y + 1) t = Math.max(t, b.y1);
+    }
+    return t;
+  }
+  rayHit(ox, oy, oz, dx, dy, dz, maxT) {
+    let best = Infinity;
+    for (const b of this.boxes) {
+      let t0 = 0, t1 = maxT;
+      if (Math.abs(dx) < 1e-9) { if (ox < b.x0 || ox > b.x1) continue; }
+      else { let ta = (b.x0 - ox) / dx, tb = (b.x1 - ox) / dx; if (ta > tb) { const s = ta; ta = tb; tb = s; } if (ta > t0) t0 = ta; if (tb < t1) t1 = tb; if (t0 > t1) continue; }
+      if (Math.abs(dy) < 1e-9) { if (oy < b.y0 || oy > b.y1) continue; }
+      else { let ta = (b.y0 - oy) / dy, tb = (b.y1 - oy) / dy; if (ta > tb) { const s = ta; ta = tb; tb = s; } if (ta > t0) t0 = ta; if (tb < t1) t1 = tb; if (t0 > t1) continue; }
+      if (Math.abs(dz) < 1e-9) { if (oz < b.z0 || oz > b.z1) continue; }
+      else { let ta = (b.z0 - oz) / dz, tb = (b.z1 - oz) / dz; if (ta > tb) { const s = ta; ta = tb; tb = s; } if (ta > t0) t0 = ta; if (tb < t1) t1 = tb; if (t0 > t1) continue; }
+      if (t0 < best) best = t0;
+    }
+    return best;
+  }
+}
+
+/* ───────────────────────── Частицы ───────────────────────── */
+class Particles {
+  constructor(scene, capacity, additive) {
+    const n = (this.n = capacity);
+    this.pos = new Float32Array(n * 3); this.col = new Float32Array(n * 3);
+    this.size = new Float32Array(n); this.alpha = new Float32Array(n);
+    this.vel = new Float32Array(n * 3); this.life = new Float32Array(n);
+    this.maxLife = new Float32Array(n).fill(1); this.grav = new Float32Array(n); this.baseSize = new Float32Array(n);
+    this.cursor = 0; this.tmp = new THREE.Color();
+    this.geo = new THREE.BufferGeometry();
+    const dyn = (a, k) => new THREE.BufferAttribute(a, k).setUsage(THREE.DynamicDrawUsage);
+    this.geo.setAttribute('position', dyn(this.pos, 3)); this.geo.setAttribute('color', dyn(this.col, 3));
+    this.geo.setAttribute('aSize', dyn(this.size, 1)); this.geo.setAttribute('aAlpha', dyn(this.alpha, 1));
+    this.material = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, vertexColors: true,
+      blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+      uniforms: { uScale: { value: 600 } },
+      vertexShader: `attribute float aSize; attribute float aAlpha; varying float vA; varying vec3 vC; uniform float uScale;
+        void main(){ vC = color; vA = aAlpha; vec4 mv = modelViewMatrix * vec4(position,1.); gl_PointSize = aSize * uScale / max(0.1, -mv.z); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `varying float vA; varying vec3 vC;
+        void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .12, d) * vA; if (a < .01) discard; gl_FragColor = vec4(vC, a);
+        #include <colorspace_fragment>
+        }`,
+    });
+    this.points = new THREE.Points(this.geo, this.material);
+    this.points.frustumCulled = false; this.points.renderOrder = 10;
+    scene.add(this.points);
+  }
+  emit(x, y, z, vx, vy, vz, life, size, color, gravity = 0) {
+    const i = this.cursor; this.cursor = (this.cursor + 1) % this.n;
+    this.pos[i * 3] = x; this.pos[i * 3 + 1] = y; this.pos[i * 3 + 2] = z;
+    this.vel[i * 3] = vx; this.vel[i * 3 + 1] = vy; this.vel[i * 3 + 2] = vz;
+    this.life[i] = life; this.maxLife[i] = life; this.grav[i] = gravity; this.baseSize[i] = size;
+    this.tmp.set(color); this.col[i * 3] = this.tmp.r; this.col[i * 3 + 1] = this.tmp.g; this.col[i * 3 + 2] = this.tmp.b;
+  }
+  burst(x, y, z, count, speed, life, size, color, gravity = 0, up = 0) {
+    for (let k = 0; k < count; k++) {
+      const a = Math.random() * Math.PI * 2, b = Math.acos(2 * Math.random() - 1), s = speed * (0.3 + Math.random() * 0.7);
+      this.emit(x, y, z, Math.sin(b) * Math.cos(a) * s, Math.cos(b) * s + up, Math.sin(b) * Math.sin(a) * s, life * (0.6 + Math.random() * 0.4), size * (0.6 + Math.random() * 0.8), color, gravity);
+    }
+  }
+  update(dt) {
+    for (let i = 0; i < this.n; i++) {
+      if (this.life[i] <= 0) { this.alpha[i] = 0; continue; }
+      this.life[i] -= dt;
+      this.vel[i * 3 + 1] -= this.grav[i] * dt;
+      this.pos[i * 3] += this.vel[i * 3] * dt; this.pos[i * 3 + 1] += this.vel[i * 3 + 1] * dt; this.pos[i * 3 + 2] += this.vel[i * 3 + 2] * dt;
+      const k = Math.max(0, this.life[i] / this.maxLife[i]);
+      this.alpha[i] = Math.min(1, k * 1.6); this.size[i] = this.baseSize[i] * (0.4 + 0.6 * k);
+    }
+    const a = this.geo.attributes;
+    a.position.needsUpdate = a.color.needsUpdate = a.aSize.needsUpdate = a.aAlpha.needsUpdate = true;
+  }
+}
+
+/* ───────────────────────── Звук (синтез WebAudio) ───────────────────────── */
+class Sfx {
+  constructor() { this.ctx = null; }
+  init() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain(); this.master.gain.value = 0.5;
+      const comp = this.ctx.createDynamicsCompressor();
+      this.master.connect(comp); comp.connect(this.ctx.destination);
+      const len = this.ctx.sampleRate, b = this.ctx.createBuffer(1, len, this.ctx.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this.noiseBuf = b;
+    } catch (e) { this.ctx = null; }
+  }
+  tone(f0, f1, dur, type = 'sine', vol = 0.25, delay = 0) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.03);
+  }
+  noise(dur, vol = 0.25, f0 = 2000, f1 = 500, type = 'lowpass', delay = 0) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + delay, s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    s.buffer = this.noiseBuf; s.playbackRate.value = 0.8 + Math.random() * 0.4;
+    f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f); f.connect(g); g.connect(this.master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.03);
+  }
+  shot(id) {
+    switch (id) {
+      case 'arc': this.tone(950, 220, 0.1, 'sawtooth', 0.11); this.noise(0.06, 0.1, 6000, 1500, 'highpass'); break;
+      case 'shotgun': this.noise(0.3, 0.55, 2600, 180, 'lowpass'); this.tone(150, 40, 0.25, 'square', 0.3); this.tone(520, 120, 0.12, 'sawtooth', 0.1, 0.03); this.tone(300, 150, 0.08, 'square', 0.12, 0.42); break;
+      case 'rail': this.tone(2600, 90, 0.55, 'sawtooth', 0.18); this.tone(110, 35, 0.45, 'square', 0.38); this.noise(0.45, 0.3, 7000, 300, 'bandpass'); break;
+      case 'rocket': this.noise(0.55, 0.4, 1600, 140, 'lowpass'); this.tone(220, 60, 0.45, 'sawtooth', 0.22); break;
+      case 'mini': this.noise(0.05, 0.26, 3500, 900, 'bandpass'); this.tone(190, 90, 0.05, 'square', 0.12); break;
+      case 'tesla': this.noise(0.28, 0.22, 8000, 700, 'bandpass'); this.tone(1700, 180, 0.28, 'sawtooth', 0.13); this.tone(70, 50, 0.22, 'square', 0.12); break;
+      case 'plasma': this.tone(1300, 280, 0.15, 'sine', 0.2); this.tone(520, 1500, 0.09, 'triangle', 0.1); break;
+    }
+  }
+  explode() { this.noise(0.8, 0.6, 1100, 70, 'lowpass'); this.tone(95, 28, 0.6, 'sine', 0.5); }
+  hit(crit) { this.tone(crit ? 1800 : 1100, crit ? 900 : 600, 0.06, 'square', 0.06); }
+  kill() { this.tone(500, 150, 0.2, 'triangle', 0.18); this.noise(0.22, 0.2, 2500, 400, 'lowpass'); }
+  hurt() { this.tone(140, 60, 0.28, 'sawtooth', 0.3); this.noise(0.18, 0.25, 900, 200, 'lowpass'); }
+  jump() { this.tone(260, 520, 0.1, 'sine', 0.07); }
+  step() { this.noise(0.09, 0.07, 1400, 400, 'bandpass'); }
+  reload() { this.tone(300, 200, 0.06, 'square', 0.08); this.tone(450, 300, 0.05, 'square', 0.08, 0.18); }
+  reloadDone() { this.tone(260, 520, 0.07, 'square', 0.1); this.tone(520, 700, 0.06, 'square', 0.1, 0.07); }
+  empty() { this.tone(200, 160, 0.05, 'square', 0.08); }
+  swap() { this.tone(400, 700, 0.07, 'triangle', 0.08); }
+  pickup() { this.tone(660, 1320, 0.12, 'sine', 0.18); this.tone(990, 1760, 0.1, 'sine', 0.12, 0.08); }
+  spawn() { this.noise(0.3, 0.1, 600, 200, 'lowpass'); }
+  enemyShot() { this.tone(700, 260, 0.14, 'sine', 0.1); }
+  slam() { this.tone(80, 28, 0.45, 'sine', 0.55); this.noise(0.4, 0.3, 700, 100, 'lowpass'); }
+  shock() { this.tone(160, 600, 0.35, 'sawtooth', 0.2); this.noise(0.5, 0.3, 4000, 200, 'bandpass'); }
+  wave() { this.tone(220, 330, 0.25, 'triangle', 0.2); this.tone(330, 440, 0.3, 'triangle', 0.2, 0.2); this.tone(440, 660, 0.4, 'triangle', 0.2, 0.42); }
+  boss() { this.tone(70, 40, 1.2, 'sawtooth', 0.35); this.tone(75, 45, 1.2, 'square', 0.2, 0.1); }
+  over() { this.tone(300, 60, 1.2, 'sawtooth', 0.3); }
+  ring() { for (let i = 0; i < 6; i++) { this.tone(1100, 1000, 0.07, 'square', 0.1, i * 0.17 + (i % 2) * 0.02); this.tone(1400, 1300, 0.07, 'square', 0.08, i * 0.17 + 0.07); } }
+  kick() { this.tone(150, 38, 0.22, 'sine', 0.55); this.noise(0.05, 0.12, 3000, 800, 'highpass'); }
+  bonk() { this.tone(420, 90, 0.18, 'square', 0.3); this.tone(2200, 700, 0.08, 'triangle', 0.15); this.noise(0.12, 0.25, 2500, 300, 'bandpass'); }
+  horn() { this.tone(330, 330, 0.35, 'sawtooth', 0.16); this.tone(415, 415, 0.35, 'sawtooth', 0.14); this.tone(495, 495, 0.35, 'sawtooth', 0.12); }
+  plane() { this.tone(90, 130, 1.8, 'sawtooth', 0.12); this.tone(95, 140, 1.8, 'square', 0.06, 0.1); }
+  meme() { this.tone(523, 784, 0.1, 'square', 0.12); this.tone(659, 988, 0.1, 'square', 0.12, 0.09); this.tone(784, 1318, 0.18, 'square', 0.12, 0.18); }
+  quest() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, f * 1.01, 0.18, 'triangle', 0.16, i * 0.09)); }
+  warn() { this.tone(520, 520, 0.09, 'square', 0.1); this.tone(780, 780, 0.09, 'square', 0.1, 0.12); }
+  geyser() { this.noise(0.5, 0.4, 900, 120, 'lowpass'); this.tone(110, 50, 0.4, 'sine', 0.35); }
+  laser() { this.tone(900, 300, 0.8, 'sawtooth', 0.09); this.noise(0.8, 0.07, 6000, 1000, 'bandpass'); }
+  shield() { this.tone(200, 900, 0.7, 'sawtooth', 0.2); this.tone(300, 1200, 0.7, 'triangle', 0.15, 0.05); }
+  shieldBreak() { this.noise(0.9, 0.5, 5000, 200, 'bandpass'); this.tone(1200, 60, 0.7, 'square', 0.25); }
+  radio() { this.noise(0.08, 0.09, 4000, 2500, 'bandpass'); this.tone(1500, 1500, 0.04, 'square', 0.04, 0.09); }
+  roar() { this.tone(110, 55, 1.0, 'sawtooth', 0.4); this.tone(165, 70, 0.9, 'square', 0.18); this.noise(0.9, 0.25, 700, 120, 'lowpass'); }
+}
+
+/* ───────────────────────── Небо ───────────────────────── */
+function makeSky(radius) {
+  return new THREE.Mesh(
+    new THREE.SphereGeometry(radius, 32, 16),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: [
+        'varying vec3 vP;',
+        'void main(){',
+        ' vec3 d = normalize(vP); float h = clamp(d.y,0.,1.);',
+        ' vec3 c = mix(vec3(.745,.815,.83), vec3(.1,.34,.72), pow(h,.55));',
+        ' vec3 sd = normalize(vec3(17.,29.,19.)); float s = max(dot(d,sd),0.);',
+        ' c += vec3(1.,.85,.6)*(pow(s,700.)*4. + pow(s,18.)*.28);',
+        ' if(d.y<0.) c = mix(c, vec3(.2,.26,.24), clamp(-d.y*3.,0.,1.));',
+        ' gl_FragColor = vec4(c,1.);',
+        ' #include <colorspace_fragment>',
+        '}',
+      ].join('\n'),
+    })
+  );
+}
+
+/* ───────────────────────── Мир: «Вырицкая ГЭС» ───────────────────────── */
+function buildWorld(scene) {
+  const group = new THREE.Group(); scene.add(group);
+  const col = new Colliders();
+  let s2 = 11; const r2 = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647;
+  const T = { wall: makeTexture('wall'), brick: makeTexture('brick'), rock: makeTexture('rock'), water: makeTexture('water') };
+  const geos = { wall: [], brick: [], rock: [], metal: [], glass: [] };
+
+  function vbox(kind, x0, x1, y0, y1, z0, z1, color) {
+    const sx = x1 - x0, sy = y1 - y0, sz = z1 - z0;
+    if (sx <= 0 || sy <= 0 || sz <= 0) return;
+    const g = new THREE.BoxGeometry(sx, sy, sz), uv = g.attributes.uv;
+    const dims = [[sz, sy], [sz, sy], [sx, sz], [sx, sz], [sx, sy], [sx, sy]];
+    for (let f = 0; f < 6; f++) for (let v = 0; v < 4; v++) { const i = f * 4 + v; uv.setXY(i, (uv.getX(i) * dims[f][0]) / 5, (uv.getY(i) * dims[f][1]) / 5); }
+    g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    const c = new THREE.Color(color), n = g.attributes.position.count, arr = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { arr[i * 3] = c.r; arr[i * 3 + 1] = c.g; arr[i * 3 + 2] = c.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+    geos[kind].push(g);
+  }
+  const C_BASE = 0x9a9a90, C_DARK = 0x42443f, C_LIGHT = 0xc6c8b8, C_WINDOW = 0x243a55, GRASS = 0x6d7a44, ROCKC = 0x78726a;
+  const solid = (kind, x0, x1, y0, y1, z0, z1, color) => { vbox(kind, x0, x1, y0, y1, z0, z1, color); col.add(x0, x1, y0, y1, z0, z1); };
+  const slab = (x0, x1, y0, y1, z0, z1, body = ROCKC, top = GRASS, th = 0.3, kind = 'rock') => { vbox(kind, x0, x1, y0, y1 - th, z0, z1, body); vbox(kind, x0, x1, y1 - th, y1, z0, z1, top); col.add(x0, x1, y0, y1, z0, z1); };
+  function stairsZ(xa, xb, zLow, zHigh, n, yb, yt, color = C_LIGHT) {
+    const dir = Math.sign(zHigh - zLow), depth = Math.abs(zHigh - zLow) / n;
+    for (let k = 1; k <= n; k++) { const top = yb + ((yt - yb) * k) / n, za = zLow + dir * depth * (k - 1), zb = zLow + dir * depth * k; solid('wall', xa, xb, yb - 0.5, top, Math.min(za, zb), Math.max(za, zb), color); }
+  }
+  function stairsX(za, zb, xLow, xHigh, n, yb, yt, color = C_LIGHT) {
+    const dir = Math.sign(xHigh - xLow), depth = Math.abs(xHigh - xLow) / n;
+    for (let k = 1; k <= n; k++) { const top = yb + ((yt - yb) * k) / n, xa = xLow + dir * depth * (k - 1), xb = xLow + dir * depth * k; solid('wall', Math.min(xa, xb), Math.max(xa, xb), yb - 0.5, top, za, zb, color); }
+  }
+  // перила: видимые стойки + прозрачная для глаза, но твёрдая преграда
+  function railRun(ax, a, b, c, y, gaps = [], color = C_DARK) {
+    const seg = (s, e) => {
+      if (e - s < 0.3) return;
+      if (ax === 'x') { vbox('metal', s, e, y + 0.95, y + 1.05, c - 0.05, c + 0.05, color); col.add(s, e, y, y + 1.05, c - 0.05, c + 0.05); for (let x = s; x <= e + 0.01; x += 3) vbox('metal', x - 0.04, x + 0.04, y, y + 1.0, c - 0.04, c + 0.04, color); }
+      else { vbox('metal', c - 0.05, c + 0.05, y + 0.95, y + 1.05, s, e, color); col.add(c - 0.05, c + 0.05, y, y + 1.05, s, e); for (let z = s; z <= e + 0.01; z += 3) vbox('metal', c - 0.04, c + 0.04, y, y + 1.0, z - 0.04, z + 0.04, color); }
+    };
+    let cur = a; for (const [g0, g1] of gaps.slice().sort((p, q) => p[0] - q[0])) { seg(cur, g0); cur = Math.max(cur, g1); } seg(cur, b);
+  }
+  const CONT = [0xb5452e, 0x2e6db5, 0x3d8a4f, 0xc9a227, 0x7a7f86, 0xa5532f];
+  function container(x, z, y, alongX, ci) {
+    const L = 6.1, Wd = 2.5, H = 2.6, x1 = x + (alongX ? L : Wd), z1 = z + (alongX ? Wd : L);
+    solid('metal', x, x1, y, y + H, z, z1, CONT[ci % CONT.length]);
+    for (let i = 1; i < 6; i++) { if (alongX) { vbox('metal', x + i, x + i + 0.12, y + 0.1, y + H - 0.1, z - 0.05, z, 0x1a1d20); vbox('metal', x + i, x + i + 0.12, y + 0.1, y + H - 0.1, z1, z1 + 0.05, 0x1a1d20); } else { vbox('metal', x - 0.05, x, y + 0.1, y + H - 0.1, z + i, z + i + 0.12, 0x1a1d20); vbox('metal', x1, x1 + 0.05, y + 0.1, y + H - 0.1, z + i, z + i + 0.12, 0x1a1d20); } }
+  }
+
+  /* — основание — */
+  vbox('rock', -MAPX - 8, MAPX + 8, -6, FLOOR, -3, MAPZP + 8, 0x8a8470);                   // дно реки
+  slab(34, MAPX, -6, BANK, -3, MAPZP, ROCKC, GRASS);                                       // восточная терраса
+  slab(-MAPX, -34, -6, BANK, -3, MAPZP, ROCKC, GRASS);                                     // западная терраса
+  slab(-MAPX, MAPX, -6, LAKE, MAPZN, -8, ROCKC, 0x9c9272);                                 // дно водохранилища
+  // внешние скалы
+  solid('rock', -MAPX - 10, -MAPX, -8, 26, MAPZN - 10, MAPZP + 10, 0x6a6e60);
+  solid('rock', MAPX, MAPX + 10, -8, 26, MAPZN - 10, MAPZP + 10, 0x6a6e60);
+  solid('rock', -MAPX - 10, MAPX + 10, -8, 26, MAPZN - 10, MAPZN, 0x6a6e60);
+  solid('rock', -MAPX - 10, MAPX + 10, -8, 26, MAPZP, MAPZP + 10, 0x6a6e60);
+
+  /* — плотина и мост по гребню — */
+  vbox('wall', -MAPX, MAPX, -6, BRIDGE - 0.22, -8, -3, C_BASE);
+  vbox('wall', -MAPX, MAPX, BRIDGE - 0.22, BRIDGE, -8, -3, 0xb0b0a0);
+  col.add(-MAPX, MAPX, -6, BRIDGE, -8, -3);
+  for (let x = -54; x <= 54; x += 9) vbox('wall', x - 0.5, x + 0.5, 0, BRIDGE - 0.22, -3.08, -3, 0x80807a); // контрфорсы
+  const STAIR_X = [-40, 40], LAKE_X = [-32, 0, 32];
+  railRun('x', -MAPX, MAPX, -3.2, BRIDGE, STAIR_X.map((x) => [x - 1.6, x + 1.6]));
+  railRun('x', -MAPX, MAPX, -7.85, BRIDGE, LAKE_X.map((x) => [x - 2, x + 2]));
+  for (const sx of STAIR_X) stairsZ(sx - 1.1, sx + 1.1, 8.5, -3, 8, BANK, BRIDGE);
+  for (const x of LAKE_X) stairsZ(x - 1.5, x + 1.5, -11.4, -8, 3, LAKE, BRIDGE);
+  // лестницы из русла на террасы
+  for (const z0 of [14, 40]) { stairsX(z0, z0 + 2.4, 26.6, 34, 7, FLOOR, BANK); stairsX(z0, z0 + 2.4, -26.6, -34, 7, FLOOR, BANK); }
+
+  /* — машзал (крыша — задание «покурить») — */
+  vbox('brick', 42, 58, BANK, ROOF - 0.3, 14, 30, 0xc07a60);
+  col.add(42, 58, BANK, ROOF, 14, 30);
+  vbox('wall', 41.8, 58.2, ROOF - 0.3, ROOF, 14, 30.2, C_DARK);
+  for (const cz of [17, 22, 27]) vbox('glass', 41.93, 42, 5.0, 7.3, cz - 1.2, cz + 1.2, C_WINDOW);
+  solid('metal', 45, 47.5, ROOF, ROOF + 1.4, 18, 20.5, 0x7a7f86);
+  solid('metal', 52, 54, ROOF, ROOF + 1.0, 25, 27, 0x7a7f86);
+  solid('wall', 55.5, 57.5, ROOF, ROOF + 0.5, 17, 20, 0x8a6a40);   // «курилка»
+  vbox('metal', 55.4, 55.6, ROOF, ROOF + 7, 28.2, 28.4, 0x909498);
+  stairsZ(49, 51.2, 2.4, 14, 12, BANK, ROOF);
+
+  /* — западная терраса: ангар, цистерны, вышка — */
+  vbox('wall', -58, -44, BANK, BANK + 5.7, 18, 32, 0xb9bbb0); col.add(-58, -44, BANK, BANK + 6, 18, 32);
+  vbox('wall', -58.3, -43.7, BANK + 5.7, BANK + 6, 17.7, 32.3, C_DARK);
+  for (let z = 19; z < 31; z += 2.6) vbox('glass', -43.95, -43.9, BANK + 3.4, BANK + 4.6, z, z + 1.8, C_WINDOW);
+  const tank = (x0, z0, w, h) => { solid('metal', x0, x0 + w, BANK, BANK + h, z0, z0 + w, 0x9a5b3c); for (const f of [0.2, 0.5, 0.8]) vbox('metal', x0 - 0.08, x0 + w + 0.08, BANK + h * f - 0.12, BANK + h * f + 0.12, z0 - 0.08, z0 + w + 0.08, 0x5a3a26); };
+  tank(-59, 38, 6, 7); tank(-59, 46, 5.8, 6); tank(-51, 41, 5, 5);
+  solid('wall', -40, -37, BANK, BANK + 9, 44, 47, C_BASE);
+  slab(-41, -36, BANK + 9, BANK + 9.3, 43, 48.5, C_DARK, 0x9a9a8a, 0.1, 'wall');
+  stairsZ(-40.7, -38.7, 29.6, 43, 19, BANK, BANK + 9.3);
+  vbox('glass', -41, -36, BANK + 9.3, BANK + 10.4, 48.4, 48.5, C_WINDOW);
+  container(-52, 3, BANK, true, 3); container(-56, 9, BANK, false, 0); container(-42, 13, BANK, true, 5);
+
+  /* — восточный двор: контейнеры, подстанция — */
+  container(42, 34, BANK, true, 1); container(50, 40, BANK, false, 4); container(43, 46, BANK, true, 2); container(38, 20, BANK, false, 0);
+  for (const [x, z] of [[53, 3], [57, 3]]) { solid('metal', x - 1, x + 1, BANK, BANK + 2.2, z - 1, z + 1, 0x6a7078); vbox('metal', x - 0.3, x + 0.3, BANK + 2.2, BANK + 3.2, z - 0.3, z + 0.3, 0xaaaaaa); }
+  for (const z of [34, 50]) for (const x of [54, 58]) vbox('metal', x - 0.2, x + 0.2, BANK, BANK + 13, z - 0.2, z + 0.2, 0x6a6e72);   // ЛЭП
+  vbox('metal', 53, 59, BANK + 12, BANK + 12.3, 33.8, 34.2, 0x6a6e72); vbox('metal', 53, 59, BANK + 12, BANK + 12.3, 49.8, 50.2, 0x6a6e72);
+
+  /* — русло: острова, опоры, ящики — */
+  const island = (x0, x1, z0, z1) => { solid('wall', x0, x1, -6, 0.75, z0, z1, 0x8a8c80); vbox('wall', x0 + 0.2, x1 - 0.2, 0.74, 0.77, z0 + 0.2, z1 - 0.2, 0xa8a898); };
+  island(-30, -20, 14, 20); island(14, 26, 16, 24); island(-8, 6, 28, 34); island(-31, -21, 36, 41); island(16, 28, 38, 44);
+  for (const [x, z] of [[-8, 12], [10, 13], [-16, 28], [14, 32], [-2, 44], [24, 30], [-24, 30], [-14, 44]]) {
+    vbox('wall', x - 1, x + 1, -6, 5.5, z - 1, z + 1, C_LIGHT); vbox('wall', x - 1.25, x + 1.25, 5.5, 5.8, z - 1.25, z + 1.25, C_DARK); vbox('wall', x - 1.1, x + 1.1, -0.3, 0.6, z - 1.1, z + 1.1, 0x6b6a5c);
+    col.add(x - 1, x + 1, -6, 5.5, z - 1, z + 1); col.add(x - 1.25, x + 1.25, 5.5, 5.8, z - 1.25, z + 1.25);
+  }
+  for (const [x, z, w, h] of [[-18, 6, 2.2, 1.1], [4, 18, 1.8, 1.0], [22, 12, 2.4, 1.2], [-4, 26, 1.6, 0.9], [30, 20, 2, 1.1], [-12, 40, 2, 1.2], [8, 46, 2.2, 1.1], [-22, 48, 2, 1]]) solid('metal', x, x + w, FLOOR, h, z, z + w, 0x8a6a3a);
+  for (const [x, z, w, h] of [[-48, -18, 4, 1.4], [-20, -28, 3, 2], [18, -22, 3.4, 1.6], [48, -30, 4, 2.2], [-4, -40, 3.2, 1.3], [34, -12, 2.6, 1.2], [-36, -34, 3, 1.8]]) solid('rock', x, x + w, LAKE, LAKE + h, z, z + w, 0x6f6b64);
+
+  // сборка геометрии
+  const mk = (tex, k, extra) => { const m = new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: 0.88, map: tex }, extra || {})); m.color.setScalar(k); return m; };
+  const mats = { wall: mk(T.wall, 1.75), brick: mk(T.brick, 1.4), rock: mk(T.rock, 1.75), metal: mk(T.wall, 1.5, { roughness: 0.45, metalness: 0.5 }), glass: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.1, metalness: 0.7 }) };
+  for (const k of Object.keys(geos)) { if (!geos[k].length) continue; const m = new THREE.Mesh(mergeGeometries(geos[k]), mats[k]); m.castShadow = m.receiveShadow = true; group.add(m); }
+
+  /* — деревья на террасах — */
+  const avoid = [[41, 59, 13, 31], [-59, -43, 17, 33], [-59, -50, 37, 52], [37, 42, 8, 22], [41, 59, 33, 52], [-48, -35, 28, 50], [32, 44, 4, 10], [-44, -34, 4, 10]];
+  const pineGeo = new THREE.ConeGeometry(1, 3.2, 7); pineGeo.translate(0, 1.6, 0);
+  const pines = new THREE.InstancedMesh(pineGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true }), 150);
+  const dummy = new THREE.Object3D(), tmpC = new THREE.Color(); let pc = 0;
+  for (let i = 0; i < 600 && pc < 100; i++) {
+    const sg = r2() < 0.5 ? -1 : 1, x = sg * (35 + r2() * 24), z = -1 + r2() * 52;
+    if (avoid.some((a) => x > a[0] && x < a[1] && z > a[2] && z < a[3]) || avoid.some((a) => -x > a[0] && -x < a[1] && z > a[2] && z < a[3] && false)) continue;
+    if (Math.abs(x) < 38 && z > 6) continue;
+    const sc = 0.9 + r2() * 1.2; dummy.position.set(x, BANK, z); dummy.scale.set(sc, sc * (1 + r2() * 0.5), sc); dummy.rotation.set(0, r2() * 6, 0); dummy.updateMatrix();
+    pines.setMatrixAt(pc, dummy.matrix); pines.setColorAt(pc, tmpC.setHSL(0.35 + r2() * 0.06, 0.4, 0.17 + r2() * 0.1)); pc++;
+  }
+  for (let i = 0; i < 50; i++) { const a = r2() * 6.28, d = 105 + r2() * 40, sc = 5 + r2() * 5; dummy.position.set(Math.cos(a) * d, -2, Math.sin(a) * d); dummy.scale.set(sc, sc * 2.2, sc); dummy.updateMatrix(); pines.setMatrixAt(pc, dummy.matrix); pines.setColorAt(pc, tmpC.setHSL(0.36, 0.25, 0.22 + r2() * 0.1)); pc++; }
+  pines.count = pc; pines.frustumCulled = false; pines.castShadow = true; scene.add(pines);
+  const mtn = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0x7c8a86, roughness: 1, flatShading: true }), 22);
+  for (let i = 0; i < 22; i++) { const a = (i / 22) * 6.283, d = 135 + r2() * 30, sc = 28 + r2() * 26; dummy.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); dummy.scale.set(sc * 1.4, sc * (0.8 + r2() * 0.8), sc * 1.4); dummy.rotation.set(0, r2() * 6, 0); dummy.updateMatrix(); mtn.setMatrixAt(i, dummy.matrix); }
+  mtn.frustumCulled = false; scene.add(mtn);
+
+  /* — вода — */
+  const waterPlanes = [];
+  function waterPlane(w, h, x, y, z, ru, rv, sx, sy, color, opacity, vertical = false) {
+    const tex = T.water.clone(); tex.needsUpdate = true; tex.repeat.set(ru, rv);
+    const m = new THREE.MeshStandardMaterial({ color, map: tex, roughness: 0.12, metalness: 0.15, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+    mesh.position.set(x, y, z); if (!vertical) mesh.rotation.x = -Math.PI / 2; mesh.renderOrder = 1; mesh.receiveShadow = true; group.add(mesh);
+    waterPlanes.push({ tex, sx, sy }); return mesh;
+  }
+  waterPlane(68, 55, 0, 0.05, 24.5, 15, 12, 0.012, 0.07, 0x86c4d6, 0.82);
+  waterPlane(MAPX * 2, 38, 0, 6.0, -27, 28, 9, 0.006, 0.01, 0x5d9bb2, 0.84);
+  waterPlane(12, 7.3, 0, 3.65, -2.88, 3, 3, 0, 0.9, 0xd6f2ff, 0.86, true);
+
+  const spawns = [], sp = (base, list) => list.forEach(([x, z]) => spawns.push({ x, z, base }));
+  sp(FLOOR, [[-28, 8], [-14, 8], [0, 9], [18, 8], [28, 8], [-26, 24], [-8, 36], [8, 38], [28, 26], [-4, 50], [12, 48], [-30, 46], [30, 46], [0, 20], [-12, 18], [10, 22]]);
+  sp(BANK, [[-48, 12], [-38, 8], [45, 8], [55, 11], [-44, 36], [-47, 8], [44, 44], [56, 48], [38, 46], [56, 7], [40, 28], [-40, 24]]);
+  sp(LAKE, [[-50, -20], [50, -14], [-15, -38], [15, -38], [0, -30], [45, -40], [-45, -40], [-30, -24], [30, -26]]);
+  sp(BRIDGE, [[-40, -5.5], [40, -5.5], [-20, -5.5], [20, -5.5], [-56, -5.5], [56, -5.5]]);
+  const radar = [
+    { x0: -34, x1: 34, z0: -3, z1: MAPZP, f: 'rgba(60,150,220,.28)' }, { x0: -MAPX, x1: MAPX, z0: MAPZN, z1: -8, f: 'rgba(50,120,190,.22)' },
+    { x0: -MAPX, x1: MAPX, z0: -8, z1: -3, f: 'rgba(200,230,230,.4)' }, { x0: 34, x1: MAPX, z0: -3, z1: MAPZP, f: 'rgba(90,120,70,.25)' }, { x0: -MAPX, x1: -34, z0: -3, z1: MAPZP, f: 'rgba(90,120,70,.25)' },
+    { x0: 42, x1: 58, z0: 14, z1: 30, f: 'rgba(200,120,90,.5)' }, { x0: -58, x1: -44, z0: 18, z1: 32, f: 'rgba(180,180,170,.45)' },
+  ];
+  return { group, col, spawns, radar, update(t, dt) { for (const w of waterPlanes) { w.tex.offset.x += w.sx * dt; w.tex.offset.y += w.sy * dt; } } };
+}
+
+/* ───────────────────────── Враги ───────────────────────── */
+const DEFS = {
+  drop: { hp: 30, speed: 6.4, radius: 0.45, height: 0.95, melee: 14, score: 10, radar: '#5fd0ff', core: { y: 0.5, r: 0.22 }, hit: [{ y: 0.5, r: 0.55 }] },
+  elemental: { hp: 80, speed: 3.6, radius: 0.55, height: 2.0, melee: 12, score: 30, radar: '#3a8dff', core: { y: 1.25, r: 0.3 }, hit: [{ y: 0.7, r: 0.65 }, { y: 1.35, r: 0.55 }] },
+  golem: { hp: 400, speed: 2.5, radius: 1.0, height: 3.2, melee: 30, score: 120, radar: '#18d9b6', core: { y: 1.9, r: 0.42 }, hit: [{ y: 1.0, r: 1.05 }, { y: 2.2, r: 0.95 }] },
+  boss: { hp: 3400, speed: 3.2, radius: 2.0, height: 6, melee: 40, score: 1500, radar: '#ff4de1', core: { y: 3.4, r: 0.95 }, hit: [{ y: 1.7, r: 2.1 }, { y: 3.7, r: 1.9 }] },
+  pylon: { hp: 260, speed: 0, radius: 0.8, height: 3.2, melee: 0, score: 150, radar: '#ffd84a', core: { y: 1.8, r: 0.5 }, hit: [{ y: 1.4, r: 0.95 }, { y: 2.3, r: 0.75 }] },
+};
+const GEO = { sph: new THREE.SphereGeometry(1, 16, 12), ico: new THREE.IcosahedronGeometry(1, 1), box: new THREE.BoxGeometry(1, 1, 1), cone: new THREE.ConeGeometry(1, 1, 10), oct: new THREE.OctahedronGeometry(1, 0), tor: new THREE.TorusGeometry(1, 0.05, 8, 40), cyl: new THREE.CylinderGeometry(1, 1, 1, 16) };
+const mkMesh = (geo, mat, sx, sy, sz, x, y, z, parent) => { const m = new THREE.Mesh(geo, mat); m.scale.set(sx, sy, sz); m.position.set(x, y, z); m.castShadow = false; if (parent) parent.add(m); return m; };
+
+class Enemy {
+  constructor(kind, wave, bossLvl = 1) {
+    this.kind = kind; this.def = DEFS[kind]; const d = this.def, sc = 1 + 0.07 * (wave - 1);
+    this.maxHp = kind === 'boss' ? d.hp * (1 + 0.6 * (bossLvl - 1)) : kind === 'pylon' ? d.hp * (1 + 0.3 * (bossLvl - 1)) : d.hp * sc;
+    this.hp = this.maxHp; this.bossLvl = bossLvl; this.state = 'spawning'; this.stateT = 0; this.flash = 0; this.t = Math.random() * 10;
+    this.group = new THREE.Group(); this.vx = 0; this.vz = 0; this.kbx = 0; this.kbz = 0;
+    this.attackCd = 1 + Math.random(); this.shootCd = 1 + Math.random() * 2; this.specialCd = 8; this.windup = 0; this.armPose = 0;
+    this.side = Math.random() < 0.5 ? 1 : -1; this.blockT = 0; this.stuckT = 0; this.losT = 0; this.direct = false; this.sees = false; this.moving = false;
+    this.speedMul = 0.9 + Math.random() * 0.25; this.invuln = false; this.phase = 1; this.pendingShield = false; this.dieT = kind === 'boss' ? 1.4 : 0.4;
+    this.bodyMats = []; this.arms = []; this.build();
+    this.group.scale.setScalar(0.05);
+  }
+  bodyMat(color = 0x4fb8ff, emis = 0x0a4a8a, opacity = 0.8) { const m = new THREE.MeshStandardMaterial({ color, transparent: true, opacity, roughness: 0.15, metalness: 0.1, emissive: emis, emissiveIntensity: 0.5 }); this.bodyMats.push(m); return m; }
+  build() {
+    const g = this.group, k = this.kind;
+    const coreMat = (this.coreMat = new THREE.MeshBasicMaterial({ color: k === 'boss' ? 0xff9af6 : k === 'pylon' ? 0xffe45a : 0xcaffff }));
+    const white = (this.whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff })), black = new THREE.MeshBasicMaterial({ color: 0x07131c });
+    this.extra = [coreMat, white, black];
+    if (k === 'drop') {
+      const bm = this.bodyMat(); this.body = mkMesh(GEO.sph, bm, 0.5, 0.56, 0.5, 0, 0.5, 0, g);
+      mkMesh(GEO.sph, white, 0.1, 0.12, 0.1, -0.17, 0.62, 0.4, g); mkMesh(GEO.sph, white, 0.1, 0.12, 0.1, 0.17, 0.62, 0.4, g);
+      mkMesh(GEO.sph, black, 0.05, 0.06, 0.05, -0.17, 0.62, 0.48, g); mkMesh(GEO.sph, black, 0.05, 0.06, 0.05, 0.17, 0.62, 0.48, g);
+      this.core = mkMesh(GEO.sph, coreMat, 0.2, 0.2, 0.2, 0, 0.45, 0, g);
+    } else if (k === 'elemental') {
+      const bm = this.bodyMat(0x3a8dff, 0x06308a); this.body = mkMesh(GEO.sph, bm, 0.6, 0.7, 0.6, 0, 1.1, 0, g);
+      const sk = mkMesh(GEO.cone, bm, 0.62, 0.95, 0.62, 0, 0.45, 0, g); sk.rotation.x = Math.PI;
+      for (const s of [-1, 1]) { const a = new THREE.Group(); a.position.set(s * 0.66, 1.2, 0); mkMesh(GEO.cyl, bm, 0.1, 0.6, 0.1, 0, -0.3, 0, a); mkMesh(GEO.sph, bm, 0.2, 0.2, 0.2, 0, -0.62, 0, a); g.add(a); this.arms.push(a); }
+      mkMesh(GEO.sph, white, 0.1, 0.12, 0.08, -0.2, 1.35, 0.52, g); mkMesh(GEO.sph, white, 0.1, 0.12, 0.08, 0.2, 1.35, 0.52, g);
+      this.core = mkMesh(GEO.sph, coreMat, 0.28, 0.28, 0.28, 0, 1.2, 0, g);
+      this.orb = new THREE.Group(); this.orb.position.y = 1.1; g.add(this.orb);
+      for (let i = 0; i < 3; i++) { const a = (i / 3) * 6.28; mkMesh(GEO.sph, bm, 0.12, 0.12, 0.12, Math.cos(a) * 0.95, 0, Math.sin(a) * 0.95, this.orb); }
+    } else if (k === 'golem') {
+      const bm = this.bodyMat(0x18d9b6, 0x04504a, 0.85);
+      for (const s of [-1, 1]) mkMesh(GEO.box, bm, 0.6, 1.2, 0.65, s * 0.55, 0.6, 0, g);
+      this.body = mkMesh(GEO.ico, bm, 1.05, 0.95, 0.85, 0, 1.95, 0, g);
+      mkMesh(GEO.sph, bm, 0.5, 0.5, 0.5, 0, 3.0, 0.05, g); mkMesh(GEO.sph, white, 0.1, 0.1, 0.06, -0.18, 3.05, 0.46, g); mkMesh(GEO.sph, white, 0.1, 0.1, 0.06, 0.18, 3.05, 0.46, g);
+      for (const s of [-1, 1]) { const a = new THREE.Group(); a.position.set(s * 1.15, 2.5, 0); mkMesh(GEO.sph, bm, 0.45, 0.45, 0.45, 0, 0, 0, a); mkMesh(GEO.box, bm, 0.4, 1.3, 0.4, 0, -0.75, 0, a); mkMesh(GEO.ico, bm, 0.55, 0.55, 0.55, 0, -1.55, 0, a); g.add(a); this.arms.push(a); }
+      this.core = mkMesh(GEO.sph, coreMat, 0.4, 0.4, 0.4, 0, 1.9, 0.1, g);
+    } else if (k === 'boss') {
+      const bm = this.bodyMat(0xb04cff, 0x4a0a80, 0.78), bm2 = this.bodyMat(0x5a7cff, 0x142a90, 0.7);
+      const sk = mkMesh(GEO.cone, bm2, 2.3, 3.0, 2.3, 0, 1.5, 0, g); sk.rotation.x = Math.PI; this.skirt = sk;
+      this.body = mkMesh(GEO.sph, bm, 1.95, 2.1, 1.95, 0, 3.1, 0, g);
+      this.eyeMat = new THREE.MeshBasicMaterial({ color: 0xffe45a }); this.extra.push(this.eyeMat);
+      mkMesh(GEO.sph, this.eyeMat, 0.26, 0.2, 0.2, -0.65, 3.95, 1.6, g); mkMesh(GEO.sph, this.eyeMat, 0.26, 0.2, 0.2, 0.65, 3.95, 1.6, g);
+      this.crown = new THREE.Group(); this.crown.position.y = 4.9; g.add(this.crown);
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.283, c = mkMesh(GEO.cone, bm, 0.28, 1.2 + (i % 2) * 0.5, 0.28, Math.cos(a) * 1.15, 0.5, Math.sin(a) * 1.15, this.crown); c.rotation.z = -Math.cos(a) * 0.4; c.rotation.x = Math.sin(a) * 0.4; }
+      this.rings = new THREE.Group(); this.rings.position.y = 3.2; g.add(this.rings);
+      const rm = new THREE.MeshBasicMaterial({ color: 0xff9af6, transparent: true, opacity: 0.8 }); this.extra.push(rm);
+      for (let i = 0; i < 3; i++) { const r = mkMesh(GEO.tor, rm, 2.7 + i * 0.5, 2.7 + i * 0.5, 2.7 + i * 0.5, 0, 0, 0, this.rings); r.rotation.x = Math.PI / 2 + (i - 1) * 0.5; r.rotation.y = i * 1.1; }
+      for (const s of [-1, 1]) { const a = new THREE.Group(); a.position.set(s * 3.1, 2.9, 0.8); mkMesh(GEO.sph, bm, 0.8, 0.8, 0.8, 0, 0, 0, a); for (let j = 0; j < 4; j++) { const an = (j / 4) * 6.28; mkMesh(GEO.cone, bm2, 0.14, 0.7, 0.14, Math.cos(an) * 0.6, Math.sin(an) * 0.6, 0.3, a).rotation.z = an - Math.PI / 2; } g.add(a); this.arms.push(a); }
+      this.core = mkMesh(GEO.sph, coreMat, 0.95, 0.95, 0.95, 0, 3.4, 0, g);
+      const sm = new THREE.MeshBasicMaterial({ color: 0xffe45a, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); this.extra.push(sm); this.shieldMat = sm;
+      this.shield = mkMesh(GEO.sph, sm, 4.2, 4.2, 4.2, 0, 3.4, 0, g); this.shield.visible = false;
+      this.shieldWire = mkMesh(GEO.ico, new THREE.MeshBasicMaterial({ color: 0xfff1a0, wireframe: true, transparent: true, opacity: 0.35 }), 4.3, 4.3, 4.3, 0, 3.4, 0, g); this.shieldWire.visible = false; this.extra.push(this.shieldWire.material);
+    } else if (k === 'pylon') {
+      const bm = this.bodyMat(0xffd84a, 0x806000, 0.88);
+      mkMesh(GEO.cyl, new THREE.MeshStandardMaterial({ color: 0x3a3f45, metalness: 0.8, roughness: 0.4 }), 0.85, 0.45, 0.85, 0, 0.22, 0, g);
+      this.body = mkMesh(GEO.oct, bm, 0.6, 1.35, 0.6, 0, 1.95, 0, g);
+      const rm = new THREE.MeshBasicMaterial({ color: 0xffe45a }); this.extra.push(rm); this.rings = new THREE.Group(); this.rings.position.y = 1.9; g.add(this.rings);
+      for (let i = 0; i < 2; i++) { const r = mkMesh(GEO.tor, rm, 0.9 + i * 0.25, 0.9 + i * 0.25, 0.9 + i * 0.25, 0, 0, 0, this.rings); r.rotation.x = Math.PI / 2 + i * 0.9; }
+      this.core = mkMesh(GEO.sph, coreMat, 0.32, 0.32, 0.32, 0, 1.85, 0, g);
+    }
+    g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  }
+  animate(dt) {
+    this.t += dt; this.stateT += dt; this.flash = Math.max(0, this.flash - dt * 5);
+    const g = this.group, t = this.t, k = this.kind;
+    const baseEm = this.invuln ? 1.1 : 0.5 + (k === 'boss' ? (this.phase - 1) * 0.25 : 0);
+    for (const m of this.bodyMats) m.emissiveIntensity = baseEm + this.flash * 2.6;
+    if (this.state === 'spawning') { const f = Math.min(1, this.stateT / 0.55); g.scale.setScalar(Math.max(0.05, ease(f))); if (f >= 1) { this.state = 'alive'; this.stateT = 0; g.scale.setScalar(1); } return; }
+    if (this.state === 'dying') { const f = Math.min(1, this.stateT / this.dieT); g.scale.set(1 + f * 0.3, 1 - f * 0.92, 1 + f * 0.3); for (const m of this.bodyMats) m.opacity = Math.max(0, 0.8 * (1 - f)); return; }
+    const ap = this.armPose, pulse = 1 + Math.sin(t * 6) * 0.08;
+    if (this.core) this.core.scale.setScalar((this.def.core.r * 0.9) * pulse * (k === 'pylon' ? 1 : 1));
+    if (k === 'drop') { const sq = this.moving ? Math.sin(t * 14) * 0.08 : Math.sin(t * 3) * 0.03; this.body.scale.set(0.5 - sq, 0.56 + sq * 1.5, 0.5 - sq); }
+    else if (k === 'elemental') { this.orb.rotation.y += dt * 2.4; this.body.position.y = 1.1 + Math.sin(t * 2) * 0.06; this.arms[0].rotation.x = -ap * 1.8 + Math.sin(t * 3) * 0.1; this.arms[1].rotation.x = -ap * 1.8 + Math.sin(t * 3 + 1) * 0.1; }
+    else if (k === 'golem') { this.arms[0].rotation.x = -ap * 2.6 + Math.sin(t * 2.6) * 0.15; this.arms[1].rotation.x = -ap * 2.6 - Math.sin(t * 2.6) * 0.15; this.body.rotation.y = Math.sin(t * 2) * 0.1; }
+    else if (k === 'boss') {
+      this.rings.rotation.y += dt * (0.8 + this.phase * 0.5); this.rings.rotation.z = Math.sin(t * 0.7) * 0.3; this.crown.rotation.y -= dt * 0.7;
+      this.skirt.scale.x = this.skirt.scale.z = 2.3 + Math.sin(t * 2.5) * 0.12; this.body.scale.y = 2.1 + Math.sin(t * 2) * 0.05;
+      this.arms[0].position.y = 2.9 + Math.sin(t * 2) * 0.2 + ap * 2.2; this.arms[1].position.y = 2.9 + Math.sin(t * 2 + 1.5) * 0.2 + ap * 2.2;
+      this.eyeMat.color.setHex(this.phase === 1 ? 0xffe45a : this.phase === 2 ? 0xff9a3a : 0xff2a2a);
+      if (this.shield) { this.shield.visible = this.shieldWire.visible = this.invuln; this.shieldWire.rotation.y += dt * 0.6; this.shieldMat.opacity = 0.16 + Math.sin(t * 8) * 0.06; }
+    } else if (k === 'pylon') { this.rings.rotation.y += dt * 2.2; this.rings.rotation.z += dt * 0.8; this.body.rotation.y += dt * 1.4; this.body.position.y = 1.95 + Math.sin(t * 2) * 0.1; }
+  }
+  damage(n) {
+    if (this.state !== 'alive') return false;
+    if (this.invuln) { this.flash = 0.35; return false; }
+    let hp = this.hp - n;
+    if (this.kind === 'boss' && this.phase < 3) { const fl = this.maxHp * (this.phase === 1 ? 0.66 : 0.33); if (hp <= fl) { hp = fl; this.pendingShield = true; } }
+    this.hp = hp; this.flash = 1; return this.hp <= 0;
+  }
+  startDying() { this.state = 'dying'; this.stateT = 0; }
+  dispose() { for (const m of this.bodyMats) m.dispose(); for (const m of this.extra) m.dispose(); }
+}
+
+/* ───────────────────────── Оружие: параметры ───────────────────────── */
+const WEAPONS = [
+  { id: 'arc', name: 'ЭЛЕКТРОРАЗРЯДНИК', short: 'ARC', color: 0x7fe8ff, css: '#7fe8ff', dmg: 11, rate: 11, mag: 40, max: 240, start: 120, reload: 1.5, spread: 0.012, range: 70, kick: 0.4, view: [0.26, -0.24, -0.5, 1] },
+  { id: 'shotgun', name: 'ДРОБОВИК «ШКВАЛ»', short: 'SHOT', color: 0xffb25a, css: '#ffb25a', dmg: 11, pellets: 12, rate: 1.3, mag: 6, max: 48, start: 24, reload: 2.1, spread: 0.06, range: 40, kick: 1.5, view: [0.27, -0.26, -0.5, 1] },
+  { id: 'rail', name: 'РЕЛЬСОТРОН «ГАУСС»', short: 'RAIL', color: 0x58b8ff, css: '#58b8ff', dmg: 130, rate: 0.9, mag: 4, max: 24, start: 12, reload: 2.3, spread: 0, range: 120, kick: 1.8, view: [0.26, -0.25, -0.5, 1] },
+  { id: 'rocket', name: 'РАКЕТОМЁТ «ЦУНАМИ»', short: 'ROCK', color: 0xff6a4a, css: '#ff6a4a', dmg: 140, rate: 0.85, mag: 3, max: 18, start: 9, reload: 2.6, spread: 0, range: 120, kick: 1.7, view: [0.28, -0.27, -0.5, 1] },
+  { id: 'mini', name: 'МИНИГАН «УРАГАН»', short: 'MINI', color: 0xffe28a, css: '#ffe28a', dmg: 8, rate: 22, mag: 120, max: 480, start: 240, reload: 3.0, spread: 0.035, range: 70, kick: 0.3, view: [0.27, -0.26, -0.5, 1] },
+  { id: 'tesla', name: 'ТЕСЛА-ПУШКА «ГРОЗА»', short: 'TESL', color: 0xc9b6ff, css: '#c9b6ff', dmg: 34, rate: 2.6, mag: 24, max: 120, start: 72, reload: 2.4, spread: 0, range: 26, kick: 0.55, view: [0.26, -0.24, -0.5, 1] },
+  { id: 'plasma', name: 'ПЛАЗМОМЁТ «ВИХРЬ»', short: 'PLSM', color: 0x7dffa8, css: '#7dffa8', dmg: 36, rate: 4.5, mag: 30, max: 180, start: 90, reload: 2.0, spread: 0.01, range: 120, kick: 0.65, view: [0.26, -0.24, -0.5, 1] },
+];
+
+/* ───────────────────────── Оружие: модели и анимации ───────────────────────── */
+function buildWeapon(W) {
+  const g = new THREE.Group(), P = {};
+  const M = (c, m = 0.75, r = 0.4) => new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r });
+  const GL = (c, i = 1.8) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: i, roughness: 0.3, metalness: 0.1 });
+  const box = (mat, w, h, d, x, y, z, parent = g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); parent.add(m); return m; };
+  const cyl = (mat, rf, rb, len, x, y, z, parent = g, seg = 14) => { const geo = new THREE.CylinderGeometry(rb, rf, len, seg); geo.rotateX(Math.PI / 2); const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
+  const sph = (mat, r, x, y, z, parent = g) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), mat); m.position.set(x, y, z); parent.add(m); return m; };
+  const tor = (mat, R, tube, x, y, z, parent = g) => { const m = new THREE.Mesh(new THREE.TorusGeometry(R, tube, 8, 28), mat); m.position.set(x, y, z); parent.add(m); return m; };
+  const grp = (x, y, z, parent = g) => { const o = new THREE.Group(); o.position.set(x, y, z); parent.add(o); return o; };
+  const sprite = (color, s) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); sp.scale.setScalar(s); return sp; };
+  let flashPos = new THREE.Vector3(0, 0, -0.5), flashSize = 1;
+  const id = W.id;
+
+  if (id === 'arc') {
+    const body = M(0x2d3a46, 0.8, 0.35), trim = M(0x1b242c, 0.6, 0.5), cy = GL(0x7fe8ff, 1.6);
+    box(body, 0.1, 0.13, 0.38, 0, 0, 0.02); box(trim, 0.07, 0.05, 0.3, 0, 0.085, 0); box(cy, 0.012, 0.012, 0.28, 0, 0.115, -0.02);
+    box(trim, 0.06, 0.2, 0.08, 0, -0.15, 0.1).rotation.x = -0.25; box(body, 0.08, 0.06, 0.2, 0, -0.02, 0.3);
+    P.cell = box(GL(0x4dff9a, 1.2), 0.05, 0.06, 0.12, 0.07, -0.01, 0.04);
+    P.pl = grp(-0.04, 0.02, -0.17); P.pr = grp(0.04, 0.02, -0.17);
+    for (const p of [P.pl, P.pr]) { box(M(0x8a949c, 0.9, 0.3), 0.022, 0.022, 0.3, 0, 0, -0.15, p); sph(GL(0x9ff4ff, 2.2), 0.018, 0, 0, -0.3, p); }
+    P.orb = sph(GL(0xcff8ff, 2.5), 0.04, 0, 0.02, -0.33);
+    P.arcs = []; for (let i = 0; i < 4; i++) { const a = box(GL(0xffffff, 3), 0.006, 0.006, 0.3, 0, 0.02, -0.33); a.visible = false; P.arcs.push(a); }
+    flashPos.set(0, 0.02, -0.46);
+  } else if (id === 'shotgun') {
+    const body = M(0x3a3f45, 0.8, 0.35), wood = M(0x6b4423, 0.1, 0.8), steel = M(0x8a949c, 0.9, 0.3);
+    box(body, 0.09, 0.12, 0.3, 0, 0, 0.05); cyl(steel, 0.026, 0.026, 0.62, 0, 0.03, -0.3); cyl(body, 0.02, 0.02, 0.5, 0, -0.015, -0.24);
+    P.pump = box(wood, 0.075, 0.06, 0.2, 0, -0.035, -0.27); box(wood, 0.055, 0.1, 0.34, 0, -0.03, 0.35).rotation.x = -0.1;
+    box(body, 0.05, 0.16, 0.06, 0, -0.13, 0.12).rotation.x = -0.2; sph(GL(0xffe08a, 2), 0.01, 0, 0.065, -0.6);
+    P.shell = cyl(M(0xc22a22, 0.3, 0.6), 0.014, 0.014, 0.06, 0.05, 0.04, 0.02); P.shell.visible = false;
+    P.heatMat = new THREE.MeshBasicMaterial({ color: 0xff6a20, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+    cyl(P.heatMat, 0.03, 0.03, 0.55, 0, 0.03, -0.3);
+    flashPos.set(0, 0.03, -0.64); flashSize = 1.7;
+  } else if (id === 'rail') {
+    const body = M(0x25303a, 0.85, 0.3), steel = M(0x8a949c, 0.95, 0.25);
+    box(body, 0.12, 0.15, 0.4, 0, 0, 0.08); box(body, 0.05, 0.05, 0.3, 0, 0.1, 0.05); box(body, 0.07, 0.11, 0.3, 0, -0.02, 0.38);
+    box(body, 0.05, 0.17, 0.07, 0, -0.14, 0.12).rotation.x = -0.25;
+    P.railL = box(steel, 0.022, 0.04, 0.8, -0.04, 0.03, -0.4); P.railR = box(steel, 0.022, 0.04, 0.8, 0.04, 0.03, -0.4);
+    P.coreMat = GL(0x58b8ff, 1.5); P.core = box(P.coreMat, 0.03, 0.018, 0.7, 0, 0.03, -0.4);
+    P.coils = []; for (let i = 0; i < 4; i++) { const m = GL(0x58b8ff, 0.6), t = tor(m, 0.068, 0.014, 0, 0.03, -0.16 - i * 0.17); P.coils.push({ t, m, z: t.position.z }); }
+    P.vl = grp(-0.065, 0, 0.1); P.vr = grp(0.065, 0, 0.1); box(M(0x3c4b58, 0.7, 0.4), 0.012, 0.12, 0.22, -0.01, 0, 0, P.vl); box(M(0x3c4b58, 0.7, 0.4), 0.012, 0.12, 0.22, 0.01, 0, 0, P.vr);
+    box(M(0x111), 0.03, 0.04, 0.12, 0, 0.14, 0.0); box(GL(0xff4040, 2), 0.02, 0.02, 0.005, 0, 0.14, -0.065);
+    flashPos.set(0, 0.03, -0.84); flashSize = 1.6;
+  } else if (id === 'rocket') {
+    P.tg = grp(0, 0, 0);
+    cyl(M(0x4a5a40, 0.5, 0.5), 0.075, 0.08, 0.78, 0, 0.02, -0.15, P.tg); cyl(M(0x222a2e), 0.09, 0.09, 0.06, 0, 0.02, -0.52, P.tg); cyl(M(0x222a2e), 0.075, 0.105, 0.14, 0, 0.02, 0.27, P.tg);
+    box(M(0x333b30), 0.12, 0.04, 0.22, 0, -0.05, 0.2); box(M(0x222a2e), 0.05, 0.16, 0.06, 0, -0.13, 0.0); box(M(0x222a2e), 0.05, 0.12, 0.05, 0, -0.12, -0.3);
+    box(M(0x222a2e), 0.03, 0.05, 0.16, 0, 0.115, -0.1); box(GL(0x62ff9a, 1.5), 0.01, 0.01, 0.1, 0, 0.145, -0.1);
+    P.war = grp(0, 0.02, -0.47, P.tg); const cone = new THREE.Mesh(new THREE.ConeGeometry(0.058, 0.2, 14).rotateX(-Math.PI / 2), GL(0xff4a30, 0.9)); cone.position.z = -0.12; P.war.add(cone);
+    cyl(M(0xb0b8bc, 0.9, 0.3), 0.055, 0.055, 0.18, 0, 0, 0.02, P.war); for (let i = 0; i < 3; i++) { const f = box(M(0xb0b8bc), 0.005, 0.06, 0.07, 0, 0, 0.1, P.war); f.rotation.z = (i / 3) * 6.28 + 0.5; f.position.set(Math.cos((i / 3) * 6.28 + 0.5) * 0.05, Math.sin((i / 3) * 6.28 + 0.5) * 0.05, 0.1); }
+    P.fan = grp(0, 0.02, -0.555, P.tg); for (let i = 0; i < 4; i++) { const b = box(M(0x888f94, 0.9, 0.3), 0.19, 0.022, 0.006, 0, 0, 0, P.fan); b.rotation.z = (i * Math.PI) / 4; }
+    P.flame = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.5, 10).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })); P.flame.position.set(0, 0.02, 0.62); P.flame.visible = false; g.add(P.flame);
+    P.smoke = sprite(0xcfd8dc, 0.5); P.smoke.position.set(0, 0.02, 0.4); P.smoke.visible = false; P.smoke.material.blending = THREE.NormalBlending; g.add(P.smoke);
+    flashPos.set(0, 0.02, -0.62); flashSize = 1.7;
+  } else if (id === 'mini') {
+    const body = M(0x30363c, 0.8, 0.4), steel = M(0x8a949c, 0.9, 0.3);
+    box(body, 0.13, 0.14, 0.3, 0, 0, 0.12); cyl(M(0x4a525a, 0.85, 0.35), 0.07, 0.07, 0.2, 0, 0, -0.08);
+    P.bar = grp(0, 0, -0.28); P.barMat = M(0x8a949c, 0.9, 0.3); P.barMat.emissive = new THREE.Color(0, 0, 0);
+    cyl(M(0x3a4048), 0.02, 0.02, 0.62, 0, 0, 0, P.bar); for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.283; cyl(P.barMat, 0.014, 0.014, 0.62, Math.cos(a) * 0.046, Math.sin(a) * 0.046, 0, P.bar); }
+    for (const z of [-0.28, 0.0, 0.26]) tor(steel, 0.05, 0.01, 0, 0, z, P.bar);
+    P.ammo = box(M(0x4a5a30, 0.4, 0.6), 0.11, 0.13, 0.13, 0.15, -0.09, 0.18);
+    P.belt = []; for (let i = 0; i < 7; i++) P.belt.push(box(GL(0xffd060, 0.8), 0.02, 0.022, 0.04, 0, 0, 0));
+    box(body, 0.05, 0.03, 0.14, 0, 0.1, 0.1); box(body, 0.045, 0.16, 0.05, 0, -0.14, 0.12).rotation.x = -0.2; box(body, 0.045, 0.1, 0.05, 0, -0.1, -0.1);
+    flashPos.set(0, 0, -0.62); flashSize = 1.3;
+  } else if (id === 'tesla') {
+    box(M(0x2a2540, 0.7, 0.4), 0.11, 0.12, 0.34, 0, 0, 0.1); box(M(0x2a2540), 0.05, 0.17, 0.07, 0, -0.14, 0.14).rotation.x = -0.2;
+    cyl(M(0xb07a3a, 0.95, 0.3), 0.035, 0.04, 0.46, 0, 0.0, -0.2); P.pivots = [];
+    [[-0.1, 0.1], [-0.24, 0.085], [-0.38, 0.07]].forEach(([z, R], i) => { const p = grp(0, 0, z); const r = tor(GL(0xc9b6ff, 1.3), R, 0.012, 0, 0, 0, p); r.rotation.x = 0.55; r.rotation.y = i * 0.5; P.pivots.push({ p, dir: i % 2 ? -1 : 1, mat: r.material }); });
+    P.tipMat = GL(0xe8dcff, 2.6); P.tip = sph(P.tipMat, 0.05, 0, 0, -0.47);
+    P.capL = cyl(GL(0x8a6aff, 0.5), 0.025, 0.025, 0.2, -0.075, -0.03, 0.1); P.capR = cyl(GL(0x8a6aff, 0.5), 0.025, 0.025, 0.2, 0.075, -0.03, 0.1);
+    P.arcs = []; for (let i = 0; i < 5; i++) { const a = box(GL(0xf2eaff, 3), 0.006, 0.006, 0.2, 0, 0, -0.47); a.visible = false; P.arcs.push(a); }
+    flashPos.set(0, 0, -0.52); flashSize = 1.4;
+  } else if (id === 'plasma') {
+    const body = M(0x20352c, 0.8, 0.35), cage = M(0x6a7a70, 0.9, 0.3);
+    box(body, 0.12, 0.14, 0.36, 0, 0, 0.1); box(body, 0.05, 0.17, 0.07, 0, -0.14, 0.14).rotation.x = -0.2; box(body, 0.07, 0.1, 0.2, 0, -0.01, 0.34);
+    for (let i = 0; i < 4; i++) { const a = (i / 4) * 6.283 + Math.PI / 4; cyl(cage, 0.008, 0.008, 0.3, Math.cos(a) * 0.085, Math.sin(a) * 0.085, -0.25); }
+    tor(cage, 0.085, 0.009, 0, 0, -0.11); tor(cage, 0.085, 0.009, 0, 0, -0.39);
+    P.orb = grp(0, 0, -0.25); P.orbMat = GL(0x7dffa8, 2.2); sph(P.orbMat, 0.055, 0, 0, 0, P.orb);
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(0.08, 14, 10), new THREE.MeshBasicMaterial({ color: 0x7dffa8, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false })); P.orb.add(shell); P.shell = shell;
+    P.ringG = grp(0, 0, -0.25); const rr = tor(GL(0x7dffa8, 1.2), 0.105, 0.007, 0, 0, 0, P.ringG); rr.rotation.x = Math.PI / 2;
+    P.vl = grp(-0.07, 0, 0.1); P.vr = grp(0.07, 0, 0.1); box(M(0x3a5a48), 0.012, 0.1, 0.18, -0.01, 0, 0, P.vl); box(M(0x3a5a48), 0.012, 0.1, 0.18, 0.01, 0, 0, P.vr);
+    P.coilMat = GL(0x7dffa8, 0.4); box(P.coilMat, 0.05, 0.02, 0.2, 0, 0.085, 0.1);
+    flashPos.set(0, 0, -0.45); flashSize = 1.3;
+  }
+
+  // дульная вспышка
+  const fl = new THREE.Group(); fl.position.copy(flashPos); fl.visible = false; g.add(fl);
+  const fs = [sprite(W.color, 0.5 * flashSize), sprite(0xffffff, 0.22 * flashSize), sprite(W.color, 1), sprite(W.color, 1)];
+  fs[2].scale.set(0.9 * flashSize, 0.07, 1); fs[3].scale.set(0.07, 0.9 * flashSize, 1); fs.forEach((s) => fl.add(s));
+  const light = new THREE.PointLight(W.color, 0, 3); fl.add(light);
+  const model = { group: g, P, flash: { fl, fs, light, size: flashSize } };
+
+  /* — анимации — */
+  // s: { t, kick, since, spin, f (прогресс перезарядки или -1), loaded, heat }
+  const clampf = clamp;
+  model.anim = (s, dt) => {
+    const t = s.t, f = s.f, rel = f >= 0;
+    if (id === 'arc') {
+      const sp = 0.005 + s.kick * 0.045 + (rel ? 0.02 : 0);
+      P.pl.rotation.y = sp * 2 + Math.sin(t * 30) * 0.004 * s.kick; P.pr.rotation.y = -sp * 2 - Math.sin(t * 30) * 0.004 * s.kick;
+      const k = 1 + s.kick * 0.9 + Math.sin(t * 22) * 0.12; P.orb.scale.setScalar(k); P.orb.material.emissiveIntensity = 2 + s.kick * 4;
+      P.arcs.forEach((a, i) => { const on = s.kick > 0.15 ? Math.random() < 0.8 : Math.random() < 0.04; a.visible = on; if (on) { a.rotation.z = Math.random() * 6.28; a.rotation.y = (Math.random() - 0.5) * 0.7; a.scale.z = 0.5 + Math.random() * 0.9; } });
+      const e = rel ? Math.sin(Math.PI * clampf((f - 0.15) / 0.7, 0, 1)) : 0; P.cell.position.set(0.07 + e * 0.14, -0.01 - e * 0.22, 0.04); P.cell.rotation.z = e * 0.9; P.cell.material.emissiveIntensity = 0.6 + (s.loaded ? 0.8 : -0.3) + (rel && f > 0.75 ? 1.5 : 0);
+    } else if (id === 'shotgun') {
+      const pt = s.since; let pump = 0;
+      if (pt > 0.22 && pt < 0.54) pump = pt < 0.38 ? ease((pt - 0.22) / 0.16) : 1 - ease((pt - 0.38) / 0.16);
+      if (rel) pump = 0.5 + 0.5 * Math.sin(f * Math.PI * 6);
+      P.pump.position.z = -0.27 + pump * 0.17;
+      if (!rel && pt > 0.26 && pt < 0.62) { const p = (pt - 0.26) / 0.36; P.shell.visible = true; P.shell.position.set(0.06 + p * 0.22, 0.05 + p * 0.2 - p * p * 0.34, 0.03 + p * 0.12); P.shell.rotation.set(p * 9, p * 6, p * 4); }
+      else if (rel) { const ph = (f * 3) % 1; P.shell.visible = f < 0.95 && f > 0.05; P.shell.position.set(lerp(0.2, 0.0, ease(ph)), lerp(-0.25, -0.03, ease(ph)), lerp(0.14, 0.03, ease(ph))); P.shell.rotation.set(0, 0, ph * 2); }
+      else P.shell.visible = false;
+      P.heatMat.opacity = clampf(s.heat * 0.5, 0, 0.5);
+    } else if (id === 'rail') {
+      P.coils.forEach((c, i) => {
+        const pulse = Math.max(0, 1 - Math.abs(s.since * 9 - i * 0.8));
+        c.m.emissiveIntensity = 0.5 + 0.3 * Math.sin(t * 3 + i) + pulse * 4.5 + (rel ? f * 2.2 : 0);
+        const sc = 1 + pulse * 0.3; c.t.scale.set(sc, sc, 1); c.t.position.z = c.z + (s.kick > 0.05 ? s.kick * 0.012 * (i + 1) : 0);
+      });
+      const open = clampf(1 - s.since / 1.5, 0, 1) * 0.95 + (rel ? Math.sin(Math.PI * f) * 0.95 : 0); P.vl.rotation.z = open; P.vr.rotation.z = -open;
+      P.coreMat.emissiveIntensity = 0.3 + 2.4 * clampf(s.since / 1.0, 0, 1) * (s.loaded ? 1 : 0.2);
+      P.core.position.z = -0.4 - (rel ? Math.sin(Math.PI * clampf((f - 0.15) / 0.7, 0, 1)) * 0.38 : 0);
+      const sp = s.kick * 0.012; P.railL.position.x = -0.04 - sp; P.railR.position.x = 0.04 + sp;
+    } else if (id === 'rocket') {
+      P.fan.rotation.z += dt * (3 + s.kick * 40);
+      P.tg.position.z = s.kick * 0.07;
+      let wv = s.loaded && s.since > 0.15; let wy = 0, wz = 0;
+      if (rel) { const p = clampf((f - 0.35) / 0.5, 0, 1); wv = f > 0.3; wy = -(1 - ease(p)) * 0.3; wz = -(1 - ease(p)) * 0.25; }
+      P.war.visible = wv; P.war.position.set(0, 0.02 + wy, -0.47 + wz);
+      P.flame.visible = s.since < 0.2; if (P.flame.visible) { P.flame.scale.set(1 + Math.random() * 0.3, 1 + Math.random() * 0.3, 0.6 + Math.random() * 0.8); }
+      const sm = s.since < 0.9; P.smoke.visible = sm; if (sm) { const p = s.since / 0.9; P.smoke.scale.setScalar(0.3 + p * 1.1); P.smoke.material.opacity = (1 - p) * 0.6; P.smoke.position.set(0, 0.02 + p * 0.1, 0.4 + p * 0.2); }
+    } else if (id === 'mini') {
+      P.bar.rotation.z += dt * s.spin * 34;
+      g.position.x = (Math.random() - 0.5) * 0.004 * s.spin; g.position.y = (Math.random() - 0.5) * 0.004 * s.spin;
+      P.belt.forEach((b, i) => { const p = (t * s.spin * 8 + i / P.belt.length) % 1; b.visible = s.spin > 0.12 && s.loaded; b.position.set(lerp(0.15, 0.05, p), lerp(-0.07, -0.005, p) + Math.sin(p * Math.PI) * 0.04, lerp(0.17, 0.12, p)); b.rotation.set(p * 3, 0, p * 2); });
+      const h = clampf(s.heat, 0, 1); P.barMat.emissive.setRGB(h * 1.2, h * 0.3, 0); P.barMat.emissiveIntensity = 1;
+      const e = rel ? Math.sin(Math.PI * f) : 0; P.ammo.position.set(0.15 + e * 0.1, -0.09 - e * 0.25, 0.18); P.ammo.rotation.z = e * 0.7;
+    } else if (id === 'tesla') {
+      const boost = 1.5 + s.kick * 16 + (rel ? f * 10 : 0);
+      P.pivots.forEach((pv) => { pv.p.rotation.z += dt * boost * pv.dir; pv.mat.emissiveIntensity = 1.2 + s.kick * 3 + (rel ? f * 2 : 0); });
+      P.tip.scale.setScalar(1 + Math.sin(t * 18) * 0.12 + s.kick * 0.9); P.tipMat.emissiveIntensity = 2.4 + s.kick * 5;
+      const cg = rel ? 0.5 + f * 2.5 : 0.5 + s.kick * 2; P.capL.material.emissiveIntensity = cg; P.capR.material.emissiveIntensity = cg;
+      P.arcs.forEach((a) => { const on = s.kick > 0.1 ? Math.random() < 0.85 : Math.random() < 0.06; a.visible = on; if (on) { a.rotation.set((Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, Math.random() * 6.28); a.scale.z = 0.6 + Math.random() * 1.2; } });
+    } else if (id === 'plasma') {
+      let os = 0.4 + 0.6 * clampf(s.since / 0.3, 0, 1) + Math.sin(t * 12) * 0.06;
+      if (rel) os = lerp(0.2, 1, ease(clampf((f - 0.5) / 0.5, 0, 1))); if (!s.loaded && !rel) os = 0.2;
+      P.orb.scale.setScalar(os); P.shell.scale.setScalar(1 + Math.sin(t * 20) * 0.1 + s.kick * 0.5); P.orbMat.emissiveIntensity = 1.6 + os * 1.4 + s.kick * 2;
+      P.ringG.rotation.x += dt * (3 + s.kick * 14 + (rel ? 10 : 0)); P.ringG.rotation.y += dt * 1.6;
+      const open = s.kick * 0.8 + (rel ? Math.sin(Math.PI * f) * 0.8 : 0); P.vl.rotation.z = open; P.vr.rotation.z = -open;
+      P.coilMat.emissiveIntensity = 0.4 + s.heat * 2.5;
+    }
+    // вспышка
+    const fo = model.flash;
+    if (s.flashT > 0) { fo.fl.visible = true; const r = 0.7 + Math.random() * 0.7; fo.fs[0].scale.setScalar(0.5 * fo.size * r); fo.fs[1].scale.setScalar(0.22 * fo.size * r); fo.fs[2].material.rotation = fo.fs[3].material.rotation = Math.random() * 3; fo.light.intensity = 3 * r; }
+    else { fo.fl.visible = false; fo.light.intensity = 0; }
+  };
+  g.visible = false;
+  return model;
+}
+
+/* ───────────────────────── Мем-бонусы (подбираемые) ───────────────────────── */
+const PICKS = {
+  phone: { icon: '📞', color: '#ffd84a', w: 2.2, name: 'Номер Петровича', msg: 'Записал номер Петровича! Жми F — он приедет' },
+  doshirak: { icon: '��', color: '#ff9a3c', w: 3, name: 'Дошик', msg: 'Дошик заварился: лечимся лапшой 5 сек' },
+  shaurma: { icon: '🌯', color: '#d6b36a', w: 3, name: 'Шаурма', msg: 'Шаурма от дяди Ашота: +30 здоровья' },
+  salo: { icon: '🥓', color: '#ffb3c1', w: 2.4, name: 'Сало', msg: 'Сало — это броня! +50 щита' },
+  beer: { icon: '🍺', color: '#ffc928', w: 2, name: 'Пивасик', msg: 'Пивасик! Урон ×2, но ноги не те' },
+  priora: { icon: '🏎️', color: '#ff4d4d', w: 2, name: 'Тапок в пол', msg: 'Тапок в пол! Скорость ×1.6' },
+  cat: { icon: '🐈', color: '#c8b6ff', w: 1.2, name: 'Кот Барсик', msg: 'Кот Барсик одобряет: бонусов станет больше' },
+  grechka: { icon: '🌾', color: '#e0b060', w: 2.4, name: 'Гречка', msg: 'Гречка по акции: боезапас и +10 здоровья' },
+};
+const PICK_KEYS = Object.keys(PICKS);
+const pickKind = (exclude) => {
+  const keys = PICK_KEYS.filter((k) => k !== exclude); let tot = 0; for (const k of keys) tot += PICKS[k].w;
+  let r = Math.random() * tot; for (const k of keys) { r -= PICKS[k].w; if (r <= 0) return k; } return keys[0];
+};
+const EVENTS = [
+  { id: 'lunch', w: 2, icon: '🥟', title: 'ОБЕДЕННЫЙ ПЕРЕРЫВ', sub: 'Всё встало. Даже гидра хочет кушать. Врагов почти не видно в движении!' },
+  { id: 'avans', w: 2, icon: '💸', title: 'АВАНС ПРИШЁЛ', sub: 'Очки ×2 на 20 секунд. Жена не должна узнать.' },
+  { id: 'rain', w: 2.4, icon: '🌾', title: 'ГРЕЧНЕВЫЙ ДОЖДЬ', sub: 'С неба падают бонусы. Как в 2020-м, только по-хорошему.' },
+  { id: 'fine', w: 1.6, icon: '📋', title: 'РОСТЕХНАДЗОР: ШТРАФ', sub: 'Все враги получают предписание: −35% здоровья.' },
+  { id: 'gagarin', w: 2, icon: '🚀', title: 'ПОЕХАЛИ!', sub: 'Гагарин одобряет: гравитация почти отключена.' },
+  { id: 'hardbass', w: 2, icon: '🔊', title: 'ХАРДБАСС', sub: 'Скорострельность ×1.5, но враги тоже пляшут быстрее.' },
+  { id: 'bomb', w: 2, icon: '✈️', title: 'КОВРОВАЯ БОМБАРДИРОВКА', sub: 'Дядя Вася на кукурузнике: «Я по цели!» Следите за красными кругами.' },
+  { id: 'petro', w: 1, icon: '🧰', title: 'ПЕТРОВИЧ ПРИШЁЛ САМ', sub: 'Услышал, что где-то течёт.' },
+];
+const QUOTES = ['Щас починим!', 'Где течёт?', 'Так, тут перекур нужен', 'Ключ на 19 не видел?', 'Это не баг, это фича', 'Опять эта вода…', 'Работаем, братцы!', 'Я тридцать лет на ГЭС!', 'Бонк!', 'Не учи отца ключ крутить', 'Вот зачем я вышел в смену…'];
+const KILL_QUOTES = ['Готово, принимай работу', 'Заварил — не течёт', 'Гарантия — до пятницы', 'Следующий!'];
+
+const texCache = new Map();
+function emojiTexture(icon, color) {
+  const key = icon + color; if (texCache.has(key)) return texCache.get(key);
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  const gr = x.createRadialGradient(64, 64, 6, 64, 64, 62);
+  gr.addColorStop(0, color + 'cc'); gr.addColorStop(0.55, color + '55'); gr.addColorStop(1, color + '00');
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  x.font = '66px ' + EMOJI_FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(icon, 64, 70);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; texCache.set(key, t); return t;
+}
+function textTexture(text, color = '#ffffff', bg = 'rgba(10,30,40,.78)', w = 512, h = 96, size = 40) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  x.fillStyle = bg; const r = 22;
+  x.beginPath(); x.moveTo(r, 4); x.arcTo(w - 4, 4, w - 4, h - 4, r); x.arcTo(w - 4, h - 4, 4, h - 4, r); x.arcTo(4, h - 4, 4, 4, r); x.arcTo(4, 4, w - 4, 4, r); x.fill();
+  x.font = '800 ' + size + 'px "Exo 2","Segoe UI",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = color;
+  x.fillText(text, w / 2, h / 2 + 2, w - 30);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/* ───────────────────────── Петрович ───────────────────────── */
+class Petrovich {
+  constructor(mem, x, z, y) {
+    this.mem = mem; const g = (this.g = mem.g);
+    this.group = new THREE.Group(); this.group.position.set(x, y, z); this.pos = this.group.position;
+    this.life = 34; this.t = 0; this.state = 'arrive'; this.stateT = 0; this.vx = 0; this.vz = 0; this.mv = 0; this.swing = -1; this.atkCd = 0.4; this.target = null; this.tgtT = 0;
+    this.quoteT = 2; this.healAcc = 0; this.blockT = 0; this.side = 1; this.strandT = 0;
+    const M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75, flatShading: true }, o || {}));
+    const overall = M(0x2f5fa8), vest = M(0xff8a14, { emissive: 0x401800, emissiveIntensity: 0.4 }), hat = M(0xffd21f, { roughness: 0.4 }), skin = M(0xe0a37a), boot = M(0x3a2f28), stache = M(0x3a2a1c), steel = M(0xaab2b8, { metalness: 0.8, roughness: 0.3 }), refl = new THREE.MeshBasicMaterial({ color: 0xeaffb0 });
+    const box = (m, w, h, d, x, y, z, parent = this.group) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; parent.add(b); return b; };
+    this.legs = [];
+    for (const s of [-1, 1]) { const hip = new THREE.Group(); hip.position.set(s * 0.14, 0.88, 0); this.group.add(hip); box(overall, 0.2, 0.62, 0.22, 0, -0.32, 0, hip); box(boot, 0.23, 0.18, 0.34, 0, -0.78, 0.05, hip); this.legs.push(hip); }
+    box(overall, 0.52, 0.5, 0.3, 0, 1.12, 0);
+    const belly = new THREE.Mesh(new THREE.SphereGeometry(0.27, 10, 8), vest); belly.scale.set(1.05, 0.9, 0.85); belly.position.set(0, 1.1, 0.07); belly.castShadow = true; this.group.add(belly);
+    box(vest, 0.56, 0.3, 0.33, 0, 1.38, 0); box(refl, 0.58, 0.04, 0.35, 0, 1.3, 0); box(refl, 0.58, 0.04, 0.35, 0, 1.0, 0.05);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), skin); head.position.set(0, 1.72, 0); head.castShadow = true; this.group.add(head);
+    box(stache, 0.2, 0.04, 0.05, 0, 1.68, 0.16);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), hat); dome.position.set(0, 1.76, 0); dome.castShadow = true; this.group.add(dome);
+    box(hat, 0.38, 0.03, 0.14, 0, 1.76, 0.2);
+    this.arms = [];
+    for (const s of [-1, 1]) { const sh = new THREE.Group(); sh.position.set(s * 0.36, 1.5, 0); this.group.add(sh); box(vest, 0.15, 0.36, 0.15, 0, -0.18, 0, sh); box(overall, 0.13, 0.3, 0.13, 0, -0.5, 0, sh); box(skin, 0.12, 0.1, 0.12, 0, -0.7, 0, sh); this.arms.push(sh); }
+    const wr = new THREE.Group(); wr.position.set(0, -0.72, 0.1); this.arms[1].add(wr); box(steel, 0.06, 0.62, 0.05, 0, -0.1, 0.2, wr); box(steel, 0.2, 0.16, 0.05, 0, 0.26, 0.2, wr);
+    this.bubble = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false }));
+    this.bubble.scale.set(3.4, 0.64, 1); this.bubble.position.set(0, 2.5, 0); this.bubble.visible = false; this.group.add(this.bubble);
+    this.bubbleT = 0; this.group.scale.setScalar(0.01); g.scene.add(this.group);
+    this.say('Алло, я тут. Где течёт?', 2.6);
+  }
+  say(text, dur = 2.2) { const m = this.bubble.material; if (m.map) m.map.dispose(); m.map = textTexture(text, '#fff7c2', 'rgba(60,30,0,.82)', 512, 96, 38); m.needsUpdate = true; this.bubble.visible = true; this.bubbleT = dur; }
+  relocate() {
+    const g = this.g, p = g.p, col = g.world.col;
+    for (let i = 0; i < 24; i++) { const a = Math.random() * 6.28, d = 2.5 + Math.random() * 2.5, cx = p.x + Math.cos(a) * d, cz = p.z + Math.sin(a) * d, gy = col.groundAt(cx, cz, p.y + 0.8, 0.05); if (Math.abs(gy - p.y) < 0.8 && g.nav.walkable(cx, cz, gy)) { g.splash(this.pos.x, this.pos.y, this.pos.z, 10, 3); this.pos.set(cx, gy, cz); g.splash(cx, gy, cz, 12, 3); break; } }
+    this.strandT = 0; this.blockT = 0;
+  }
+  move(dt, tx, tz, ty, stop, speed) {
+    const g = this.g, pos = this.pos, col = g.world.col, d = Math.hypot(tx - pos.x, tz - pos.z);
+    let dx = 0, dz = 0;
+    if (d > stop) { dx = (tx - pos.x) / d; dz = (tz - pos.z) / d; if (this.blockT > 0.25) { const a = this.side * 1.2, c = Math.cos(a), s = Math.sin(a), nx = dx * c - dz * s, nz = dx * s + dz * c; dx = nx; dz = nz; } }
+    const k = Math.min(1, dt * 9); this.vx += (dx * speed - this.vx) * k; this.vz += (dz * speed - this.vz) * k;
+    const ox = pos.x, oz = pos.z; col.moveCircle(pos, this.vx * dt, this.vz * dt, 0.4, 1.8, pos.y + STEP);
+    const moved = Math.hypot(pos.x - ox, pos.z - oz), want = Math.hypot(this.vx, this.vz) * dt;
+    if (want > 0.002 && moved < want * 0.4) this.blockT += dt; else this.blockT = Math.max(0, this.blockT - dt * 2);
+    if (this.blockT > 1.2) { this.side = -this.side; this.blockT = 0.5; }
+    const gy = col.groundAt(pos.x, pos.z, pos.y + STEP, 0.05); pos.y += Math.max(-14 * dt, Math.min(6 * dt, gy - pos.y));
+    this.mv = Math.hypot(this.vx, this.vz) / speed;
+    if (d > 0.3 && (dx || dz)) this.group.rotation.y += angDiff(this.group.rotation.y, Math.atan2(dx, dz)) * Math.min(1, dt * 10);
+    const stranded = d > 5 && (Math.abs(ty - pos.y) > 2.6 || this.blockT > 0.9);
+    this.strandT = stranded ? this.strandT + dt : Math.max(0, this.strandT - dt); if (this.strandT > 2.2) this.relocate();
+  }
+  update(dt) {
+    const g = this.g, p = g.p, pos = this.pos;
+    this.t += dt; this.stateT += dt;
+    if (this.bubbleT > 0) { this.bubbleT -= dt; if (this.bubbleT <= 0) this.bubble.visible = false; }
+    if (this.state === 'arrive') { this.group.scale.setScalar(Math.min(1, 0.01 + this.stateT / 0.5)); if (this.stateT >= 0.5) { this.state = 'active'; this.stateT = 0; } }
+    else if (this.state === 'leave') { this.group.scale.setScalar(Math.max(0.01, 1 - this.stateT / 0.6)); if (this.stateT >= 0.6) return false; }
+    else {
+      this.life -= dt;
+      if (this.life <= 0) { this.state = 'leave'; this.stateT = 0; this.say('Всё, у меня обед. Дальше сами!', 2); g.splash(pos.x, pos.y, pos.z, 16, 4); this.mem.toast('🧰 Петрович ушёл на обед'); }
+      this.quoteT -= dt; if (this.quoteT <= 0 && this.bubbleT <= 0) { this.say(pick(QUOTES), 2.2); this.quoteT = rand(5, 9); }
+      this.tgtT -= dt;
+      if (this.tgtT <= 0 || !this.target || this.target.state === 'dying') {
+        this.tgtT = 0.5; let best = null, bs = 1e9;
+        for (const e of g.enemies) {
+          if (e.state === 'dying' || e.state === 'spawning') continue;
+          const s = Math.hypot(e.group.position.x - pos.x, e.group.position.z - pos.z) + 0.5 * Math.hypot(e.group.position.x - p.x, e.group.position.z - p.z) + Math.abs(e.group.position.y - pos.y) * 3 + (e.invuln ? 99 : 0);
+          if (s < bs) { bs = s; best = e; }
+        }
+        this.target = bs < 70 ? best : null;
+      }
+      const e = this.target; this.atkCd -= dt;
+      if (e) {
+        const ep = e.group.position, d = Math.hypot(ep.x - pos.x, ep.z - pos.z), reach = 1.5 + e.def.radius;
+        this.move(dt, ep.x, ep.z, ep.y, reach - 0.4, 7.6);
+        if (d < reach + 0.5 && Math.abs(ep.y - pos.y) < 2.6 && this.atkCd <= 0 && this.swing < 0) { this.swing = 0; this.atkCd = 0.8; this.hit = false; }
+      } else this.move(dt, p.x, p.z, p.y, 3.2, 7);
+      if (this.swing >= 0) { this.swing += dt; if (!this.hit && this.swing > 0.18) { this.hit = true; this.smash(); } if (this.swing > 0.45) this.swing = -1; }
+      if (Math.hypot(p.x - pos.x, p.z - pos.z) < 7 && g.hp < g.maxHp) { this.healAcc += dt * 3; if (this.healAcc >= 1) { g.hp = Math.min(g.maxHp, g.hp + Math.floor(this.healAcc)); this.healAcc %= 1; } }
+    }
+    const mv = this.mv, ph = this.t * 12;
+    this.legs[0].rotation.x = Math.sin(ph) * 0.8 * mv; this.legs[1].rotation.x = -Math.sin(ph) * 0.8 * mv; this.arms[0].rotation.x = -Math.sin(ph) * 0.6 * mv;
+    if (this.swing >= 0) { const f = this.swing / 0.45; this.arms[1].rotation.x = f < 0.4 ? -2.6 * (f / 0.4) : -2.6 + 3.4 * Math.min(1, (f - 0.4) / 0.2); }
+    else this.arms[1].rotation.x = Math.sin(ph) * 0.6 * mv - 0.3;
+    return true;
+  }
+  smash() {
+    const g = this.g, pos = this.pos, yaw = this.group.rotation.y, cx = pos.x + Math.sin(yaw) * 1.3, cz = pos.z + Math.cos(yaw) * 1.3;
+    g.sfx.bonk(); g.sparks.burst(cx, pos.y + 1.0, cz, 18, 7, 0.4, 0.25, 0xfff1a0); g.splash(cx, pos.y, cz, 14, 5);
+    this.mem.floatText(cx, pos.y + 1.6, cz, pick(['БОНК!', 'БДЫЩ!', 'ТРЕНЬ!']), '#ffe45a');
+    for (const e of g.enemies.slice()) {
+      if (e.state !== 'alive') continue;
+      const ep = e.group.position, d = Math.hypot(ep.x - cx, ep.z - cz) - e.def.radius;
+      if (d > 2.4 || Math.abs(ep.y - pos.y) > 3) continue;
+      const killed = e.damage(e.kind === 'boss' ? 60 : 95);
+      const dd = Math.hypot(ep.x - pos.x, ep.z - pos.z) || 1, push = e.kind === 'golem' ? 5 : e.kind === 'boss' || e.kind === 'pylon' ? 0.5 : 12;
+      e.kbx += ((ep.x - pos.x) / dd) * push; e.kbz += ((ep.z - pos.z) / dd) * push;
+      if (killed) { g.killEnemy(e, 'petro'); if (Math.random() < 0.5) this.say(pick(KILL_QUOTES), 2); }
+    }
+    g.shake = Math.max(g.shake, 0.2);
+  }
+  dispose() {
+    this.g.scene.remove(this.group);
+    this.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o !== this.bubble) o.material.dispose(); });
+    if (this.bubble.material.map) this.bubble.material.map.dispose(); this.bubble.material.dispose();
+  }
+}
+
+/* ───────────────────────── Менеджер мемов ───────────────────────── */
+class Memes {
+  constructor(g, weapons) {
+    this.g = g; this.weapons = weapons; this.fx = {}; this.pickups = []; this.floats = []; this.bombs = []; this.bombSched = null;
+    this.petro = null; this.pending = null; this.charges = 1; this.shield = 0; this.regen = 0; this.evT = 25; this.lastEvent = ''; this.hudT = 0; this.beatT = 0; this.hue = 0;
+  }
+  reset() {
+    for (const p of this.pickups) { this.g.scene.remove(p.sprite); p.sprite.material.dispose(); }
+    for (const f of this.floats) { this.g.scene.remove(f.sprite); f.sprite.material.map.dispose(); f.sprite.material.dispose(); }
+    for (const b of this.bombs) { this.g.scene.remove(b.ring); b.ring.geometry.dispose(); b.ring.material.dispose(); }
+    if (this.petro) { this.petro.dispose(); this.petro = null; }
+    this.pickups = []; this.floats = []; this.bombs = []; this.bombSched = null; this.pending = null;
+    this.fx = {}; this.charges = 1 + Save.d.perks.phone; this.shield = 0; this.regen = 0; this.evT = 30; this.lastEvent = '';
+    resetMods(); this.renderHud(true);
+    const s = $('strobe'); if (s) s.style.opacity = 0;
+  }
+  addFx(id, dur, icon, name) { this.fx[id] = { t: dur, dur, icon, name }; }
+  computeMods() {
+    resetMods(); const f = this.fx;
+    if (f.beer) { MOD.dmg *= 2; MOD.drunk = Math.min(1, f.beer.t / 2); }
+    if (f.priora) MOD.speed *= 1.6;
+    if (f.avans) MOD.score *= 2;
+    if (f.gagarin) MOD.gravity *= 0.33;
+    if (f.cat) MOD.luck *= 3;
+    if (f.hardbass) { MOD.fireRate *= 1.5; MOD.enemySpeed *= 1.2; MOD.strobe = 1; }
+    if (f.lunch) MOD.enemySpeed *= 0.12;
+  }
+  absorb(n) {
+    if (this.shield <= 0) return n;
+    const take = Math.min(this.shield, n); this.shield -= take;
+    if (this.shield <= 0) this.g.say('Сало кончилось…');
+    return n - take;
+  }
+  floatText(x, y, z, text, color = '#fff') {
+    const tex = textTexture(text, color, 'rgba(0,0,0,0.0)', 256, 64, 44);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
+    sp.scale.set(2.4, 0.6, 1); sp.position.set(x, y, z); sp.renderOrder = 20; this.g.scene.add(sp); this.floats.push({ sprite: sp, t: 0 });
+  }
+  toast(text) { this.g.say(text); }
+  banner(icon, title, sub) {
+    const b = $('memeban'); if (!b) return;
+    $('memeic').textContent = icon; $('memet').textContent = title; $('memes').textContent = sub;
+    b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
+  }
+  spawnPickup(x, z, kind, sky = false) {
+    const g = this.g, def = PICKS[kind], gy = g.world.col.groundAt(x, z, g.p.y + 2.8, 0.1);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTexture(def.icon, def.color), transparent: true, depthWrite: false }));
+    sp.scale.setScalar(1.5); sp.renderOrder = 15;
+    const baseY = gy + 0.95; sp.position.set(x, sky ? baseY + 14 : baseY, z); g.scene.add(sp);
+    this.pickups.push({ sprite: sp, kind, life: 32, baseY, t: Math.random() * 6, vy: 0, falling: sky });
+  }
+  rollDrop(e) {
+    if (e.kind === 'pylon') return;
+    const base = e.kind === 'drop' ? 0.07 : e.kind === 'elemental' ? 0.14 : e.kind === 'golem' ? 0.45 : 1;
+    const pos = e.group.position;
+    if (e.kind === 'boss') {
+      if (this.charges < 3) this.spawnPickup(pos.x, pos.z + 1.5, 'phone');
+      this.spawnPickup(pos.x - 1.8, pos.z, pickKind('phone')); this.spawnPickup(pos.x + 1.8, pos.z, pickKind('phone')); this.spawnPickup(pos.x, pos.z - 1.8, 'shaurma');
+      return;
+    }
+    if (Math.random() < base * MOD.luck) { let k = pickKind(); if (k === 'phone' && this.charges >= 3) k = pickKind('phone'); this.spawnPickup(pos.x + rand(-0.6, 0.6), pos.z + rand(-0.6, 0.6), k); }
+  }
+  collect(pk) {
+    const g = this.g, def = PICKS[pk.kind];
+    switch (pk.kind) {
+      case 'phone': if (this.charges >= 3) { g.say('Номеров Петровича уже хватает (макс. 3)'); return false; } this.charges++; break;
+      case 'doshirak': this.regen = 5; this.addFx('doshirak', 5, def.icon, def.name); break;
+      case 'shaurma': if (g.hp >= g.maxHp) { g.say('Здоровье полное — шаурму прибережём'); return false; } g.hp = Math.min(g.maxHp, g.hp + 30); break;
+      case 'salo': this.shield = Math.min(100, this.shield + 50); break;
+      case 'beer': this.addFx('beer', 15, def.icon, def.name); break;
+      case 'priora': this.addFx('priora', 12, def.icon, def.name); break;
+      case 'cat': this.addFx('cat', 25, def.icon, def.name); break;
+      case 'grechka': g.ws.forEach((s, j) => { s.res = Math.min(this.weapons[j].max, s.res + Math.ceil(this.weapons[j].max * 0.45)); }); g.hp = Math.min(g.maxHp, g.hp + 10); break;
+    }
+    g.say(def.msg); g.sfx.meme(); g.quests.event('pick', pk.kind);
+    this.floatText(pk.sprite.position.x, pk.sprite.position.y + 0.8, pk.sprite.position.z, def.name, def.color);
+    return true;
+  }
+  callPetrovich() {
+    const g = this.g; if (g.phase !== 'playing') return;
+    if (this.petro || this.pending) { g.say('Петрович уже в деле — не отвлекай человека'); return; }
+    if (this.charges <= 0) { g.say('Нет номера Петровича. Ищи бонус 📞'); g.sfx.empty(); return; }
+    this.charges--; this.pending = { t: 3.2, said: 0 }; g.say('📞 Алло, Петрович? У нас тут вода…'); g.sfx.ring(); g.quests.event('petro', 1);
+  }
+  summonPetrovich(auto) {
+    const g = this.g, p = g.p, col = g.world.col; let x = p.x, z = p.z + 1, y = p.y;
+    for (let i = 0; i < 24; i++) { const a = Math.random() * 6.28, d = 2.5 + Math.random() * 2.5, cx = p.x + Math.cos(a) * d, cz = p.z + Math.sin(a) * d, gy = col.groundAt(cx, cz, p.y + 0.8, 0.05); if (Math.abs(gy - p.y) < 0.8 && g.nav.walkable(cx, cz, gy)) { x = cx; z = cz; y = gy; break; } }
+    this.petro = new Petrovich(this, x, z, y); g.splash(x, y, z, 30, 5); g.sfx.horn();
+    this.banner('🧰', 'ПЕТРОВИЧ НА ОБЪЕКТЕ', auto ? 'Сам пришёл. С разводным ключом и своим мнением.' : '«Ну чё, где течёт?» Бьёт ключом и чинит вас рядом.');
+  }
+  startEvent(ev) {
+    const g = this.g; this.lastEvent = ev.id; this.banner(ev.icon, ev.title, ev.sub); g.sfx.meme();
+    switch (ev.id) {
+      case 'lunch': this.addFx('lunch', 9, '🥟', 'Обед'); break;
+      case 'avans': this.addFx('avans', 20, '💸', 'Аванс ×2'); break;
+      case 'gagarin': this.addFx('gagarin', 18, '🚀', 'Невесомость'); break;
+      case 'hardbass': this.addFx('hardbass', 16, '🔊', 'Хардбасс'); this.beatT = 0; g.sfx.horn(); break;
+      case 'rain': {
+        let n = 0;
+        for (let i = 0; i < 40 && n < 7; i++) {
+          const a = Math.random() * 6.28, d = 3 + Math.random() * 9, x = g.p.x + Math.cos(a) * d, z = g.p.z + Math.sin(a) * d, gy = g.world.col.groundAt(x, z, g.p.y + 2.8, 0.1);
+          if (Math.abs(gy - g.p.y) < 3 && g.nav.walkable(x, z, gy)) { let k = n === 0 ? 'grechka' : pickKind(); if (k === 'phone' && (this.charges >= 3 || Math.random() < 0.5)) k = pickKind('phone'); this.spawnPickup(x, z, k, true); n++; }
+        }
+        break;
+      }
+      case 'fine':
+        for (const e of g.enemies.slice()) {
+          if (e.state !== 'alive' || e.kind === 'pylon') continue;
+          const killed = e.damage(e.maxHp * (e.kind === 'boss' ? 0.04 : 0.35));
+          this.floatText(e.group.position.x, e.group.position.y + e.def.height + 0.6, e.group.position.z, 'ШТРАФ', '#ff6a6a');
+          if (killed) g.killEnemy(e, 'fine');
+        }
+        break;
+      case 'bomb': this.bombSched = { left: 12, t: 0.6 }; g.sfx.plane(); break;
+      case 'petro': if (!this.petro && !this.pending) this.summonPetrovich(true); break;
+    }
+  }
+  pickEvent() {
+    const list = EVENTS.filter((e) => e.id !== this.lastEvent && !(e.id === 'petro' && (this.petro || this.pending)) && !this.fx[e.id]);
+    let tot = 0; for (const e of list) tot += e.w; let r = Math.random() * tot;
+    for (const e of list) { r -= e.w; if (r <= 0) return e; } return list[0];
+  }
+  spawnBomb(x, z) {
+    const g = this.g, gy = g.world.col.groundAt(x, z, g.p.y + 3.5, 0.1);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.88, 1, 40), new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.set(x, gy + 0.12, z); ring.scale.setScalar(6); g.scene.add(ring); this.bombs.push({ x, z, y: gy, t: 0, ring });
+  }
+  update(dt) {
+    const g = this.g, p = g.p;
+    for (const id of Object.keys(this.fx)) { this.fx[id].t -= dt; if (this.fx[id].t <= 0) delete this.fx[id]; }
+    if (this.regen > 0) { this.regen -= dt; g.hp = Math.min(g.maxHp, g.hp + 10 * dt); }
+    this.computeMods();
+    if (this.fx.lunch) for (const e of g.enemies) { e.attackCd += dt * 0.95; e.shootCd += dt * 0.95; if (e.kind === 'boss') e.actCd += dt * 0.95; }
+    const st = $('strobe');
+    if (this.fx.hardbass) {
+      this.beatT -= dt;
+      if (this.beatT <= 0) { this.beatT = 0.46; this.hue = (this.hue + 47) % 360; g.sfx.kick(); if (st) { st.style.background = 'hsl(' + this.hue + ' 100% 55%)'; st.style.opacity = 0.28; } g.shake = Math.max(g.shake, 0.12); }
+      if (st) st.style.opacity = Math.max(0, Number(st.style.opacity) - dt * 0.5);
+    } else if (st && Number(st.style.opacity) > 0) st.style.opacity = Math.max(0, Number(st.style.opacity) - dt * 0.8);
+    if (g.waveState === 'spawning' || g.waveState === 'fighting') {
+      this.evT -= dt;
+      if (this.evT <= 0) { this.evT = 26 + Math.random() * 20; const ev = this.pickEvent(); if (ev) this.startEvent(ev); }
+    }
+    if (this.bombSched) {
+      const s = this.bombSched; s.t -= dt;
+      if (s.t <= 0 && s.left > 0) {
+        s.left--; s.t = 0.4; const alive = g.enemies.filter((e) => e.state === 'alive' && e.kind !== 'pylon');
+        if (alive.length && Math.random() < 0.75) { const e = pick(alive); this.spawnBomb(e.group.position.x + rand(-1, 1), e.group.position.z + rand(-1, 1)); }
+        else { const a = Math.random() * 6.28, d = 6 + Math.random() * 12; this.spawnBomb(p.x + Math.cos(a) * d, p.z + Math.sin(a) * d); }
+      }
+      if (s.left <= 0) this.bombSched = null;
+    }
+    for (let i = this.bombs.length - 1; i >= 0; i--) {
+      const b = this.bombs[i]; b.t += dt; b.ring.material.opacity = 0.35 + 0.45 * Math.abs(Math.sin(b.t * 14)); b.ring.scale.setScalar(6.5 - Math.min(1, b.t / 1.2) * 0.5);
+      if (b.t >= 1.2) { g.explode(b.x, b.y + 0.6, b.z, 6.5, 210, null, true, 'bomb'); this.floatText(b.x, b.y + 2.5, b.z, 'БАБАХ!', '#ff9a3c'); g.scene.remove(b.ring); b.ring.geometry.dispose(); b.ring.material.dispose(); this.bombs.splice(i, 1); }
+    }
+    if (this.pending) {
+      this.pending.t -= dt; const t = this.pending.t;
+      if (this.pending.said === 0 && t < 2) { this.pending.said = 1; g.say('— Да щас, перекурю только и выезжаю…'); }
+      if (this.pending.said === 1 && t < 0.9) { this.pending.said = 2; g.say('— Бегу, бегу! Ключ только найду'); }
+      if (t <= 0) { this.pending = null; this.summonPetrovich(false); }
+    }
+    if (this.petro && !this.petro.update(dt)) { this.petro.dispose(); this.petro = null; }
+    for (let i = this.pickups.length - 1; i >= 0; i--) {
+      const pk = this.pickups[i]; pk.life -= dt; pk.t += dt; const sp = pk.sprite;
+      if (pk.falling) { pk.vy -= 22 * dt; sp.position.y += pk.vy * dt; if (sp.position.y <= pk.baseY) { sp.position.y = pk.baseY; pk.falling = false; g.splash(sp.position.x, pk.baseY - 0.9, sp.position.z, 8, 2.5); } }
+      else sp.position.y = pk.baseY + Math.sin(pk.t * 3) * 0.14;
+      const sc = 1.5 + Math.sin(pk.t * 5) * 0.08; sp.scale.set(sc, sc, 1);
+      if (pk.life < 5) sp.visible = Math.sin(pk.life * 14) > -0.3;
+      if (!pk.falling && Math.hypot(sp.position.x - p.x, sp.position.z - p.z) < 1.7 && Math.abs(pk.baseY - 0.95 - p.y) < 2.4) { if (this.collect(pk)) pk.life = 0; }
+      if (pk.life <= 0) { g.scene.remove(sp); sp.material.dispose(); this.pickups.splice(i, 1); }
+    }
+    for (let i = this.floats.length - 1; i >= 0; i--) {
+      const f = this.floats[i]; f.t += dt; f.sprite.position.y += dt * 1.1; f.sprite.material.opacity = Math.max(0, 1 - f.t / 1.4);
+      if (f.t > 1.4) { g.scene.remove(f.sprite); f.sprite.material.map.dispose(); f.sprite.material.dispose(); this.floats.splice(i, 1); }
+    }
+    this.hudT -= dt; if (this.hudT <= 0) { this.hudT = 0.2; this.renderHud(); }
+  }
+  renderHud(force) {
+    const buffs = $('buffs'), pe = $('petro'); if (!buffs) return; let html = '';
+    for (const id of Object.keys(this.fx)) { const f = this.fx[id]; html += '<div class="buff"><i>' + f.icon + '</i><span>' + f.name + '</span><b>' + Math.ceil(f.t) + 'с</b></div>'; }
+    if (this.shield > 0) html += '<div class="buff"><i>🥓</i><span>Щит сала</span><b>' + Math.ceil(this.shield) + '</b></div>';
+    if (this.pending) html += '<div class="buff"><i>📞</i><span>Петрович едет…</span><b>' + Math.max(0, Math.ceil(this.pending.t)) + 'с</b></div>';
+    if (this.petro) html += '<div class="buff gold"><i>🧰</i><span>Петрович</span><b>' + Math.max(0, Math.ceil(this.petro.life)) + 'с</b></div>';
+    if (force || buffs._h !== html) { buffs._h = html; buffs.innerHTML = html; }
+    const txt = '📞 ПЕТРОВИЧ ×' + this.charges + ' · F'; if (pe._t !== txt) { pe._t = txt; pe.textContent = txt; }
+    pe.classList.toggle('dim', this.charges <= 0 || !!this.petro || !!this.pending);
+  }
+}
+
+/* ───────────────────────── Задания («наряд-допуск») ───────────────────────── */
+const inRoof = (p) => p.y > ROOF - 0.4 && p.x > 41 && p.z > 13 && p.z < 31;
+const QDEFS = [
+  { id: 'noodle', icon: '🍜', who: 'Семёныч', title: 'Дошик для начальства', desc: 'Подобрать 🍜 дошик', goal: 2, ev: 'pick', m: (d) => d === 'doshirak', rub: 90, rew: 'hp', say: 'Заварил? Красавчик. Лапша — топливо смены!' },
+  { id: 'shaurma', icon: '🌯', who: 'Ашот', title: 'Шаурма у Ашота', desc: 'Подобрать 🌯 шаурму', goal: 2, ev: 'pick', m: (d) => d === 'shaurma', rub: 100, rew: 'ammo', say: 'Мясо свежий, брат! Лук не клади — жена узнает.' },
+  { id: 'cat', icon: '🐈', who: 'Тётя Люда', title: 'Найти кота Барсика', desc: 'Подобрать 🐈 кота', goal: 1, ev: 'pick', m: (d) => d === 'cat', rub: 120, rew: 'phone', say: 'Нашёл Барсика! Он на ГЭС с 2019-го, считай — сотрудник.' },
+  { id: 'grechka', icon: '🌾', who: 'Тётя Люда', title: 'Гречка по акции', desc: 'Подобрать 🌾 гречку', goal: 2, ev: 'pick', m: (d) => d === 'grechka', rub: 100, rew: 'hp', say: 'Гречка — наше всё. Пенсионеры одобряют.' },
+  { id: 'beer', icon: '🍺', who: 'Дядя Вася', title: 'Для храбрости', desc: 'Подобрать 🍺 пивасик', goal: 1, ev: 'pick', m: (d) => d === 'beer', rub: 80, rew: 'salo', say: 'Ну за ГЭС! Только в смену ни-ни... Шучу.' },
+  { id: 'salo', icon: '🥓', who: 'Ашот', title: 'Сало — священный запас', desc: 'Подобрать 🥓 сало ×2', goal: 2, ev: 'pick', m: (d) => d === 'salo', rub: 110, rew: 'score', say: 'Сало, чеснок, чёрный хлеб — броня 90 уровня.' },
+  { id: 'priora', icon: '🏎️', who: 'Дядя Вася', title: 'Тапок в пол', desc: 'Подобрать 🏎️ тапок', goal: 1, ev: 'pick', m: (d) => d === 'priora', rub: 80, rew: 'ammo', say: 'Приора с тонировкой! Газу, газу!' },
+  { id: 'roof', icon: '🚬', who: 'Петрович', title: 'Перекур на крыше машзала', desc: 'Постоять на крыше машзала (восток), с', goal: 6, tick: (q, dt, g) => (inRoof(g.p) ? dt : 0), rub: 160, rew: 'hp', say: 'С крыши вид — закачаешься. Перекур засчитан, но я тебе не говорил.' },
+  { id: 'bridge', icon: '📸', who: 'Тётя Люда', title: 'Сторис с плотины', desc: 'Постоять на гребне плотины, с', goal: 8, tick: (q, dt, g) => (g.p.y > BRIDGE - 0.3 && g.p.z < -2.5 && g.p.z > -8.5 ? dt : 0), rub: 130, rew: 'ammo', say: 'Лайков — море! Теперь вернись на работу.' },
+  { id: 'lake', icon: '🏊', who: 'Дядя Вася', title: 'Моржевание в водохранилище', desc: 'Побыть в озере за плотиной, с', goal: 10, tick: (q, dt, g) => (g.p.z < -9 && g.p.y > LAKE - 0.5 && g.p.y < LAKE + 1.2 ? dt : 0), rub: 130, rew: 'salo', say: 'Водичка +6, красота! Только не чихай на турбины.' },
+  { id: 'rail', icon: '🚆', who: 'Семёныч', title: 'Шпала-шпала, рельса-рельса', desc: '5 убийств из рельсотрона «Гаусс»', goal: 5, ev: 'kill', m: (d) => d.src === 'rail', rub: 190, rew: 'ammo', say: 'Рельса в руках профессионала — страшная сила.' },
+  { id: 'shot', icon: '🔫', who: 'Дядя Вася', title: 'Дробь по-деревенски', desc: '6 убийств из дробовика «Шквал»', goal: 6, ev: 'kill', m: (d) => d.src === 'shotgun', rub: 150, rew: 'hp', say: 'Как на охоте в 98-м! Только без зайцев.' },
+  { id: 'rock', icon: '🚀', who: 'Семёныч', title: 'Ракета для тёщи', desc: '4 убийства из ракетомёта «Цунами»', goal: 4, ev: 'kill', m: (d) => d.src === 'rocket', rub: 170, rew: 'ammo', say: 'Бабах — и нет проблем. Тёща передаёт привет.' },
+  { id: 'mini', icon: '🌪️', who: 'Ашот', title: 'Ураган с бабушкиной дачи', desc: '25 убийств из миниган-пулемёта «Ураган»', goal: 25, ev: 'kill', m: (d) => d.src === 'mini', rub: 200, rew: 'ammo', say: 'Тр-р-р-р! Соседи пишут жалобу.' },
+  { id: 'tesla', icon: '⚡', who: 'Семёныч', title: 'Дядя Тесла приветствует', desc: '8 убийств из тесла-пушки «Гроза»', goal: 8, ev: 'kill', m: (d) => d.src === 'tesla', rub: 170, rew: 'score', say: 'Переменный ток — это сила. Постоянный — это слабость.' },
+  { id: 'plasma', icon: '☄️', who: 'Ашот', title: 'Плазма по акции', desc: '10 убийств из плазмомёта «Вихрь»', goal: 10, ev: 'kill', m: (d) => d.src === 'plasma', rub: 160, rew: 'hp', say: 'Плазма — это как телек, только стреляет.' },
+  { id: 'crit', icon: '🎯', who: 'Семёныч', title: 'В яблочко, как на физре', desc: 'Попасть в светящееся ядро 10 раз', goal: 10, ev: 'crit', rub: 140, rew: 'ammo', say: 'Глазомер у тебя — как у снайпера. Или у кота.' },
+  { id: 'shock', icon: '🎉', who: 'Тётя Люда', title: 'Корпоратив у реки', desc: 'Шок-волной накрыть 4 врагов за раз', goal: 1, ev: 'shock', m: (d) => d >= 4, rub: 150, rew: 'salo', say: 'Вот это танцпол! Стенгазету повесим.' },
+  { id: 'nohit', icon: '🦶', who: 'Тётя Люда', title: 'Не мочить ноги', desc: 'Продержаться без урона, с', goal: 30, tick: (q, dt) => dt, rs: 'hurt', rub: 180, rew: 'hp', say: 'Сухой вышел из воды. Прямо как Чак Норрис.' },
+  { id: 'run', icon: '🏃', who: 'Дядя Вася', title: 'Побегай — жирок растрясёшь', desc: 'Пробежать 300 метров', goal: 300, ev: 'dist', inc: (d) => d, rub: 120, rew: 'ammo', say: 'Три сотни метров! Марафонец ты наш.' },
+  { id: 'petro', icon: '📞', who: 'Тётя Люда', title: 'Позвони Петровичу', desc: 'Вызвать Петровича (F)', goal: 1, ev: 'petro', rub: 80, rew: 'phone', say: 'Петрович сказал «буду через пять минут». Значит, через три.' },
+  { id: 'petrokill', icon: '🔧', who: 'Петрович', title: 'Пусть Петрович поработает', desc: 'Убить 3 врагов ключом Петровича', goal: 3, ev: 'kill', m: (d) => d.src === 'petro', rub: 170, rew: 'phone', say: 'Бонк! Это я умею. 30 лет стажа, между прочим.' },
+  { id: 'drops', icon: '💧', who: 'Тётя Люда', title: 'Выгнать капли из чайника', desc: 'Убить 15 капель-бегунков', goal: 15, ev: 'kill', m: (d) => d.kind === 'drop', rub: 130, rew: 'ammo', say: 'Чайник свободен! Чай будем пить как люди.' },
+  { id: 'elem', icon: '👮', who: 'Семёныч', title: 'Ростехнадзор уже едет', desc: 'Убить 6 водных элементалей', goal: 6, ev: 'kill', m: (d) => d.kind === 'elemental', rub: 160, rew: 'hp', say: 'Предписание выполнено. Штраф отменяется. Почти.' },
+  { id: 'golem', icon: '🗿', who: 'Ашот', title: 'Голем с проходной', desc: 'Убить 2 гидро-големов', goal: 2, ev: 'kill', m: (d) => d.kind === 'golem', rub: 220, rew: 'score', say: 'Пропуск у него не оформлен. Правильно сделал.' },
+  { id: 'jump', icon: '🦘', who: 'Дядя Вася', title: 'Скачи на хардбассе', desc: 'Прыгнуть 15 раз', goal: 15, ev: 'jump', rub: 90, rew: 'hp', say: 'Хардбасс не жди — прыгай сам!' },
+];
+const REW_TXT = { hp: '+35 HP', ammo: '+боезапас', phone: '+📞 Петрович', salo: '+щит 🥓', score: '+500 очков' };
+class Quests {
+  constructor(g) { this.g = g; this.active = []; this.recent = []; this.timer = 0; this.done = 0; }
+  reset() { this.active = []; this.recent = []; this.timer = 1.5; this.done = 0; this.render(); }
+  fill() {
+    while (this.active.length < 2) {
+      const pool = QDEFS.filter((d) => !this.active.some((q) => q.def === d) && !this.recent.includes(d.id)); if (!pool.length) { this.recent = []; return; }
+      const def = pick(pool); this.active.push({ def, n: 0 }); if (this.g.radioT <= 0) this.g.radio(def.who, '«' + def.title + '». ' + def.desc + '. Премия — ' + def.rub + ' ₽.'); else this.g.say('📋 Новое задание: ' + def.title); this.recent.push(def.id); if (this.recent.length > 7) this.recent.shift(); this.render();
+    }
+  }
+  event(type, d) {
+    for (const q of this.active) {
+      const def = q.def;
+      if (def.rs === type) { q.n = 0; continue; }
+      if (def.ev === type && (!def.m || def.m(d))) q.n += def.inc ? def.inc(d) : 1;
+    }
+  }
+  update(dt) {
+    if (this.active.length < 2) { this.timer -= dt; if (this.timer <= 0) { this.timer = 3; this.fill(); } }
+    for (const q of this.active) if (q.def.tick) q.n += q.def.tick(q, dt, this.g);
+    for (const q of this.active.slice()) if (q.n >= q.def.goal) this.complete(q);
+    this.rt = (this.rt || 0) - dt; if (this.rt <= 0) { this.rt = 0.25; this.render(); }
+  }
+  complete(q) {
+    const g = this.g, def = q.def; this.active.splice(this.active.indexOf(q), 1); this.done++; this.timer = 2.5; Save.d.quests++;
+    g.runRub += def.rub;
+    switch (def.rew) {
+      case 'hp': g.hp = Math.min(g.maxHp, g.hp + 35); break;
+      case 'ammo': g.ws.forEach((s, j) => { s.res = Math.min(WEAPONS[j].max, s.res + Math.ceil(WEAPONS[j].max * 0.3)); }); break;
+      case 'phone': if (g.memes.charges < 3) g.memes.charges++; break;
+      case 'salo': g.memes.shield = Math.min(100, g.memes.shield + 40); break;
+      case 'score': g.score += 500; break;
+    }
+    g.sfx.quest(); g.memes.banner('✅', 'ЗАДАНИЕ ВЫПОЛНЕНО', def.title + ' · +' + def.rub + ' ₽ · ' + REW_TXT[def.rew]); g.radio(def.who, def.say); this.render();
+  }
+  render() {
+    const el = $('qlist'); if (!el) return; let html = '';
+    for (const q of this.active) {
+      const d = q.def, n = Math.min(d.goal, q.n), pct = Math.round((n / d.goal) * 100), shown = d.goal > 40 || d.tick ? Math.floor(n) : Math.floor(n);
+      html += '<div class="q"><em>' + d.rub + '₽</em><b>' + d.icon + ' ' + d.title + '</b>' + d.desc + ' — ' + shown + '/' + d.goal + '<div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+    }
+    if (el._h !== html) { el._h = html; el.innerHTML = html; }
+  }
+}
+
+/* ───────────────────────── Сюжет ───────────────────────── */
+const chapterOf = (n) => (n <= 5 ? 'ГЛАВА I · ПРОРЫВ НА ВОДОСБРОСЕ' : n <= 10 ? 'ГЛАВА II · ЛЁД ТРОНУЛСЯ (ХОТЯ ЛЕТО)' : n <= 15 ? 'ГЛАВА III · ПОСЛЕДНЯЯ СМЕНА' : 'СВЕРХУРОЧНЫЕ · БЕЗ ВЫХОДНЫХ');
+const STORY = {
+  1: ['Тётя Люда', 'Михалыч, вода ожила и лезет из реки! Держись у плотины. Задания буду давать по рации — выполнишь, получишь премию. Жми F — позвонишь Петровичу.'],
+  3: ['Семёныч', 'Говорят, это всё из-за того, что кто-то в обед забыл закрыть кран на водосбросе. Не будем называть имён… Дядя Вася.'],
+  5: ['Тётя Люда', 'ВНИМАНИЕ! Из водохранилища поднимается Повелитель Потока! Он закроется барьером — ломай насосы-кристаллы, потом бей в ядро!'],
+  6: ['Тётя Люда', 'Повелитель пал! Начальство хвалит, бухгалтерия молчит. Но внизу гудит ещё громче…'],
+  8: ['Ашот', 'Брат, шаурма заканчивается, вода заканчивается — у меня уже нет сил. Но у тебя ещё есть!'],
+  10: ['Тётя Люда', 'Второй Повелитель! Он сильнее, злее и быстрее. Береги ноги: лазер и волны надо перепрыгивать!'],
+  11: ['Петрович', 'Михалыч, последний рывок. Тридцать лет на ГЭС — такого не видал. Держись, бонк!'],
+  15: ['Тётя Люда', 'ФИНАЛ! Третий Повелитель — главный по воде. Победишь — закроешь смену и получишь грамоту!'],
+};
+const WAVE_QUIPS = ['Враг не пройдёт. Максимум — протечёт.', 'Вода не спит — и ты не спи.', 'Пошла жара… вернее, влага.', 'Пять минут — и по домам.', 'За плотину!'];
+
+/* ───────────────────────── Игра ───────────────────────── */
+class Game {
+  constructor() {
+    this.sfx = new Sfx(); this.phase = 'menu'; this.time = 0; this.keys = new Set(); this.noLock = false;
+    const host = $('gl');
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); this.renderer.setSize(innerWidth, innerHeight);
+    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap; this.renderer.autoClear = false;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.05;
+    host.appendChild(this.renderer.domElement); this.canvas = this.renderer.domElement;
+    this.scene = new THREE.Scene(); this.scene.fog = new THREE.FogExp2(0xbcd3da, 0.0052);
+    this.sky = makeSky(420); this.scene.add(this.sky);
+    this.scene.add(new THREE.HemisphereLight(0xd6ecff, 0x6a7448, 1.15));
+    this.sun = new THREE.DirectionalLight(0xfff0d8, 2.6); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048);
+    const sc = this.sun.shadow.camera; sc.left = -46; sc.right = 46; sc.top = 46; sc.bottom = -46; sc.near = 1; sc.far = 140; this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.04;
+    this.scene.add(this.sun, this.sun.target);
+    this.camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.05, 600); this.camera.rotation.order = 'YXZ';
+    this.world = buildWorld(this.scene);
+    this.nav = { walkable: (x, z, y) => { if (Math.abs(x) > MAPX - 1 || z < MAPZN + 1 || z > MAPZP - 1) return false; return Math.abs(this.world.col.groundAt(x, z, y + STEP, 0.05) - y) < 0.9; } };
+    this.water = new Particles(this.scene, 2600, false); this.sparks = new Particles(this.scene, 2600, true);
+    // сцена оружия
+    this.wScene = new THREE.Scene(); this.wCamera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.01, 10);
+    this.wScene.add(new THREE.AmbientLight(0xffffff, 1.1), new THREE.HemisphereLight(0xdff4ff, 0x445544, 1.4));
+    const wd = new THREE.DirectionalLight(0xffffff, 2.4); wd.position.set(1, 2, 1.5); this.wScene.add(wd);
+    const wr = new THREE.DirectionalLight(0x88ccff, 1.1); wr.position.set(-2, 0.5, -1); this.wScene.add(wr);
+    this.holder = new THREE.Group(); this.wScene.add(this.holder);
+    this.models = WEAPONS.map((W) => { const m = buildWeapon(W); this.holder.add(m.group); return m; });
+    this.projGeo = new THREE.SphereGeometry(0.22, 10, 8); this.projMat = new THREE.MeshBasicMaterial({ color: 0x8be8ff });
+    this.beamGeo = new THREE.BoxGeometry(1, 1, 1);
+    this.ui = {}; for (const id of ['wave', 'rem', 'score', 'kills', 'rub', 'hpnum', 'hpfill', 'shockfill', 'mag', 'res', 'wname', 'reload', 'bossbar', 'bossname', 'bossfill', 'bosssub', 'low', 'hitm', 'pmsg', 'banner', 'bt', 'bs', 'radio', 'radioWho', 'radioTxt']) this.ui[id] = $(id);
+    this.slotEls = WEAPONS.map((W, i) => { const d = document.createElement('div'); d.className = 'slot'; d.style.setProperty('--wc', W.css); d.innerHTML = '<b>' + (i + 1) + '</b><span>' + W.short + '</span><i></i>'; $('slots').appendChild(d); return d; });
+    this.radar = $('radar');
+    this.memes = new Memes(this, WEAPONS); this.quests = new Quests(this);
+    this.fxs = []; this.enemies = []; this.projectiles = []; this.pbolts = []; this.beams = [];
+    this.p = { x: 0, y: FLOOR, z: 40, vx: 0, vy: 0, vz: 0, grounded: true };
+    this.yaw = 0; this.pitch = 0; this.hp = 100; this.maxHp = 100; this.shake = 0; this.score = 0; this.kills = 0; this.runRub = 0; this.banked = 0; this.runActive = false;
+    this.ws = WEAPONS.map((W) => ({ mag: W.mag, res: W.start })); this.cur = 0; this.pending = null; this.heat = WEAPONS.map(() => 0);
+    this.kick = 0; this.sinceFire = 9; this.flashT = 0; this.spin = 0; this.reloadT = 0; this.fireCd = 0; this.drop = 0; this.drawF = 1; this.inspectT = 0; this.sprintF = 0;
+    this.swayX = 0; this.swayY = 0; this.bobT = 0; this.stepT = 0; this.shockT = 0; this.mouseDown = false; this.jumpQ = false; this.curSrc = 'arc'; this.won = false;
+    this.wave = 0; this.waveState = 'cleared'; this.waveTimer = 0; this.queue = []; this.spawnTimer = 0; this.radioT = 0; this.msgT = 0; this.godT = 0;
+    this.bindInput(); this.bindUI(); this.refreshMenu(); this.resize();
+    this.last = performance.now(); requestAnimationFrame(this.loop.bind(this));
+  }
+
+  /* ── ввод и интерфейс ── */
+  bindInput() {
+    addEventListener('resize', () => this.resize());
+    addEventListener('blur', () => { if (this.phase === 'playing') this.pause(); });
+    addEventListener('keydown', (e) => {
+      if (this.phase === 'playing' || this.phase === 'paused') { if (['Space', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.code)) e.preventDefault(); }
+      if (e.code === 'Escape') { if (this.phase === 'playing' && this.noLock) this.pause(); else if (this.phase === 'paused' && this.noLock) this.resume(); return; }
+      if (this.phase !== 'playing') return;
+      this.keys.add(e.code);
+      if (e.repeat) return;
+      if (e.code === 'Space') this.jumpQ = true;
+      else if (e.code === 'KeyR') this.startReload();
+      else if (e.code === 'KeyE') this.shockwave();
+      else if (e.code === 'KeyF') this.memes.callPetrovich();
+      else if (e.code === 'KeyQ') this.selectWeapon(this.prevW ?? 0);
+      else if (e.code === 'KeyV') this.inspect();
+      else if (/^Digit[1-7]$/.test(e.code)) this.selectWeapon(Number(e.code.slice(5)) - 1);
+    });
+    addEventListener('keyup', (e) => this.keys.delete(e.code));
+    this.canvas.addEventListener('mousedown', (e) => { if (this.phase !== 'playing') return; if (e.button === 0) this.mouseDown = true; if (e.button === 2) this.shockwave(); if (!this.locked && !this.noLock) this.lock(); });
+    addEventListener('mouseup', (e) => { if (e.button === 0) this.mouseDown = false; });
+    addEventListener('contextmenu', (e) => e.preventDefault());
+    addEventListener('wheel', (e) => { if (this.phase === 'playing') this.cycleWeapon(e.deltaY > 0 ? 1 : -1); }, { passive: true });
+    addEventListener('mousemove', (e) => {
+      if (this.phase !== 'playing') return; if (!this.locked && !this.noLock) return;
+      this.yaw -= e.movementX * 0.0022; this.pitch = clamp(this.pitch - e.movementY * 0.0022, -1.5, 1.5);
+    });
+    document.addEventListener('pointerlockchange', () => {
+      this.locked = document.pointerLockElement === this.canvas;
+      if (!this.locked && this.phase === 'playing' && !this.noLock) this.pause();
+    });
+    document.addEventListener('pointerlockerror', () => { this.noLock = true; });
+  }
+  bindUI() {
+    $('btnStart').onclick = () => this.startRun();
+    $('btnResume').onclick = () => this.resume();
+    $('btnRestart').onclick = () => this.startRun();
+    $('btnMenu').onclick = () => this.toMenu();
+    $('btnAgain').onclick = () => this.startRun();
+    $('btnMenu2').onclick = () => this.toMenu();
+    $('btnCont').onclick = () => this.continueAfterWin();
+    $('btnMenu3').onclick = () => this.toMenu();
+    $('shop').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-perk]'); if (!b) return;
+      const pk = PERKS.find((x) => x.id === b.dataset.perk), lv = Save.d.perks[pk.id], price = pk.price(lv);
+      if (lv >= pk.max || Save.d.rub < price) return;
+      Save.d.rub -= price; Save.d.perks[pk.id]++; Save.save(); this.sfx.init(); this.sfx.pickup(); this.refreshMenu();
+    });
+  }
+  lock() { try { const r = this.canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { this.noLock = true; }); } catch (e) { this.noLock = true; } }
+  unlock() { if (document.pointerLockElement) document.exitPointerLock(); }
+  resize() {
+    this.renderer.setSize(innerWidth, innerHeight); this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix();
+    this.wCamera.aspect = innerWidth / innerHeight; this.wCamera.updateProjectionMatrix();
+    const s = innerHeight * 0.72; this.water.material.uniforms.uScale.value = s; this.sparks.material.uniforms.uScale.value = s;
+  }
+  show(id, on) { $(id).classList.toggle('off', !on); }
+  refreshMenu() {
+    const d = Save.d, r = Save.rank();
+    $('rankLine').textContent = r.name; $('shopRub').textContent = d.rub;
+    $('bookLine').innerHTML = 'Всего заработано: <b style="color:#ffd84a">' + d.total + ' ₽</b> · Смен закрыто: <b>' + d.wins + '</b> · Боссов побеждено: <b>' + d.bosses + '</b> · Заданий: <b>' + d.quests + '</b>';
+    $('rankNext').textContent = r.next ? 'До звания «' + r.next[1] + '»: ' + Math.max(0, r.next[0] - d.total) + ' ₽' : 'Максимальное звание. Вы — легенда Вырицы!';
+    $('bestMenu').textContent = d.best ? 'Рекорд: волна ' + d.best : '';
+    $('shop').innerHTML = PERKS.map((pk) => { const lv = d.perks[pk.id], max = lv >= pk.max, price = pk.price(lv); return '<div class="perk"><div>' + pk.icon + ' <b>' + pk.name + '</b> <span style="color:#8fd8ea">(' + lv + '/' + pk.max + ')</span><small>' + pk.desc + '</small></div><button data-perk="' + pk.id + '"' + (max || d.rub < price ? ' disabled' : '') + '>' + (max ? 'МАКС' : price + ' ₽') + '</button></div>'; }).join('');
+  }
+
+  /* ── жизненный цикл забега ── */
+  runEarnings() { return this.runRub + Math.floor(this.score / 30); }
+  bank() {
+    if (!this.runActive) return 0;
+    const total = this.runEarnings(), delta = Math.max(0, total - this.banked); this.banked = total;
+    Save.d.rub += delta; Save.d.total += delta; Save.d.best = Math.max(Save.d.best, this.wave); Save.save(); return delta;
+  }
+  clearEntities() {
+    for (const e of this.enemies) { this.scene.remove(e.group); e.dispose(); } this.enemies = [];
+    for (const p of this.projectiles) this.scene.remove(p.mesh); this.projectiles = [];
+    for (const p of this.pbolts) this.scene.remove(p.mesh); this.pbolts = [];
+    for (const b of this.beams) { this.scene.remove(b.mesh); b.mesh.material.dispose(); } this.beams = [];
+    for (const f of this.fxs) this.endFx(f); this.fxs = [];
+  }
+  startRun() {
+    this.sfx.init(); if (this.runActive) this.bank();
+    this.clearEntities(); resetMods(); this.memes.reset(); this.quests.reset();
+    const pm = Save.d.perks; this.maxHp = 100 + 10 * pm.hp; this.hp = this.maxHp;
+    this.p = { x: 0, y: FLOOR, z: 40, vx: 0, vy: 0, vz: 0, grounded: true }; this.yaw = 0; this.pitch = 0;
+    this.ws = WEAPONS.map((W) => ({ mag: W.mag, res: Math.round(W.start * (1 + 0.15 * pm.ammo)) })); this.heat = WEAPONS.map(() => 0);
+    this.cur = 0; this.prevW = 1; this.pending = null; this.reloadT = 0; this.fireCd = 0.3; this.drop = 0; this.drawF = 0; this.spin = 0; this.kick = 0; this.sinceFire = 9; this.inspectT = 0;
+    this.score = 0; this.kills = 0; this.runRub = 0; this.banked = 0; this.runActive = true; this.won = false; this.shockT = 0; this.godT = 1.5; this.shake = 0;
+    this.wave = 0; this.waveState = 'cleared'; this.waveTimer = 2; this.queue = []; this.mouseDown = false; this.keys.clear();
+    $('radio').classList.remove('on'); this.ui.bossbar.classList.add('off');
+    ['menu', 'pause', 'dead', 'win'].forEach((i) => this.show(i, false)); this.show('hud', true);
+    this.phase = 'playing'; this.lock();
+  }
+  pause() {
+    if (this.phase !== 'playing') return;
+    this.phase = 'paused'; this.mouseDown = false; this.keys.clear(); this.unlock();
+    $('pauseInfo').innerHTML = 'Волна <b>' + this.wave + '</b> · Очки <b>' + this.score + '</b> · Премия за смену <b style="color:#ffd84a">' + this.runEarnings() + ' ₽</b><br>Кликните, чтобы вернуться в бой.';
+    this.show('pause', true);
+  }
+  resume() { if (this.phase !== 'paused') return; this.show('pause', false); this.phase = 'playing'; this.last = performance.now(); this.lock(); }
+  toMenu() {
+    const earned = this.bank(); this.runActive = false;
+    this.clearEntities(); this.memes.reset(); resetMods(); this.phase = 'menu'; this.mouseDown = false; this.keys.clear(); this.unlock();
+    ['pause', 'dead', 'win', 'hud'].forEach((i) => this.show(i, false)); this.show('menu', true); this.refreshMenu();
+    if (earned > 0) { const b = $('bestMenu'); b.textContent = '+' + earned + ' ₽ премии зачислено! ' + b.textContent; }
+  }
+  die() {
+    if (this.phase !== 'playing') return;
+    this.phase = 'dead'; this.sfx.over(); this.unlock(); this.mouseDown = false;
+    const earned = this.bank(); this.runActive = false;
+    $('deadInfo').innerHTML = 'Вы продержались до волны <b>' + this.wave + '</b>. Очки: <b>' + this.score + '</b> · Убито: <b>' + this.kills + '</b> · Заданий: <b>' + this.quests.done + '</b><br>Премия за смену: <b style="color:#ffd84a">+' + earned + ' ₽</b> (всего ' + Save.d.rub + ' ₽ — потрать в лавке Ашота)';
+    this.show('dead', true); this.show('hud', false);
+  }
+  win() {
+    this.won = true; this.phase = 'won'; this.unlock(); this.mouseDown = false; Save.d.wins++; this.runRub += 600; const earned = this.bank();
+    $('winInfo').innerHTML = 'Три Повелителя Потока повержены, плотина цела, Петрович доволен. Тётя Люда уже печатает грамоту!<br>Очки: <b>' + this.score + '</b> · Заданий: <b>' + this.quests.done + '</b> · Премия: <b style="color:#ffd84a">+' + earned + ' ₽</b> (в т.ч. 600 ₽ за закрытие смены)';
+    this.show('win', true);
+  }
+  continueAfterWin() { this.show('win', false); this.phase = 'playing'; this.last = performance.now(); this.lock(); this.radio('Тётя Люда', 'Сверхурочные — по двойному тарифу! (Нет, шучу.) Держись дальше, Михалыч.'); }
+
+  /* ── главный цикл ── */
+  loop(now) {
+    requestAnimationFrame(this.loop.bind(this));
+    const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.time += dt;
+    this.world.update(this.time, dt);
+    if (this.phase === 'playing') { this.update(dt); this.updateHud(dt); this.drawRadar(); }
+    else if (this.phase === 'menu') { this.water.update(dt); this.sparks.update(dt); }
+    this.render(dt);
+  }
+  render(dt) {
+    const r = this.renderer, cam = this.camera; let c;
+    if (this.phase === 'menu') {
+      const a = this.time * 0.07; cam.position.set(Math.sin(a) * 52, 16 + Math.sin(this.time * 0.2) * 3, 26 + Math.cos(a) * 20); cam.up.set(0, 1, 0); cam.lookAt(0, 3, 14); c = { x: 0, y: 0, z: 14 };
+    } else c = this.p;
+    this.sky.position.copy(cam.position);
+    const off = new THREE.Vector3(22, 38, 25), t = new THREE.Vector3(c.x, c.y, c.z), texel = 92 / 2048;
+    t.x = Math.round(t.x / texel) * texel; t.z = Math.round(t.z / texel) * texel;
+    this.sun.target.position.copy(t); this.sun.position.copy(t).add(off); this.sun.target.updateMatrixWorld(); this.sun.updateMatrixWorld();
+    r.clear(); r.render(this.scene, cam);
+    if (this.phase === 'playing' || this.phase === 'paused' || this.phase === 'won') { r.clearDepth(); r.render(this.wScene, this.wCamera); }
+  }
+  say(text) { const el = this.ui.pmsg; el.textContent = text; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
+  banner(t, s) { this.ui.bt.textContent = t; this.ui.bs.textContent = s; const b = this.ui.banner; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
+  radio(who, text) {
+    this.ui.radioWho.textContent = '📻 ' + who.toUpperCase(); this.ui.radioTxt.textContent = text; this.ui.radio.classList.add('on'); this.radioT = 6.5; this.sfx.radio();
+  }
+  splash(x, y, z, n, speed) { this.water.burst(x, y + 0.3, z, n, speed, 0.7, 0.18, 0xa6dcff, 12, 2); }
+  isWater(g) { return Math.abs(g - FLOOR) < 0.05 || Math.abs(g - LAKE) < 0.05; }
+
+  /* ── эффекты ── */
+  addFx(o) { this.scene.add(...o.objs); const f = Object.assign({ t: 0 }, o); this.fxs.push(f); return f; }
+  endFx(f) { for (const ob of f.objs) { this.scene.remove(ob); ob.traverse((m) => { if (m.isMesh) { m.material.dispose(); if (!m.userData.shared) m.geometry.dispose(); } }); } }
+  updateFxs(dt) {
+    for (let i = this.fxs.length - 1; i >= 0; i--) {
+      const f = this.fxs[i]; f.t += dt;
+      if (f.cancel || f.t >= f.dur) { if (!f.cancel && f.onEnd) f.onEnd(); this.endFx(f); this.fxs.splice(i, 1); }
+      else if (f.tick) f.tick(f.t / f.dur, dt, f);
+    }
+  }
+  flatRing(x, y, z, r0, r1, dur, color, op = 0.8) {
+    const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 40), m); ring.rotation.x = -Math.PI / 2; ring.position.set(x, y + 0.12, z);
+    this.addFx({ objs: [ring], dur, tick: (f) => { ring.scale.setScalar(lerp(r0, r1, f)); m.opacity = op * (1 - f); } });
+  }
+  makeBeam(color, additive = true) { const m = new THREE.Mesh(this.beamGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false })); m.userData.shared = true; return m; }
+  setBeam(mesh, a, b, th) { const len = a.distanceTo(b) || 0.001; mesh.position.copy(a).add(b).multiplyScalar(0.5); mesh.scale.set(th, th, len); mesh.lookAt(b); }
+  beam(a, b, th, color, life) { const mesh = this.makeBeam(color); this.setBeam(mesh, a, b, th); this.scene.add(mesh); this.beams.push({ mesh, life, max: life }); }
+  updateBeams(dt) { for (let i = this.beams.length - 1; i >= 0; i--) { const b = this.beams[i]; b.life -= dt; b.mesh.material.opacity = Math.max(0, b.life / b.max) * 0.9; if (b.life <= 0) { this.scene.remove(b.mesh); b.mesh.material.dispose(); this.beams.splice(i, 1); } } }
+  lightning(a, b, color) {
+    const n = 8, dir = b.clone().sub(a), len = dir.length(); dir.normalize(); const side = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(side, dir);
+    let prev = a.clone();
+    for (let i = 1; i <= n; i++) {
+      const pt = a.clone().addScaledVector(dir, (len * i) / n); if (i < n) pt.addScaledVector(side, rand(-0.35, 0.35)).addScaledVector(up, rand(-0.35, 0.35));
+      this.beam(prev, pt, 0.04, 0xffffff, 0.14); this.beam(prev, pt, 0.12, color, 0.18); prev = pt;
+    }
+  }
+
+  /* ── игрок ── */
+  eyePos() { return new THREE.Vector3(this.p.x, this.p.y + EYE, this.p.z); }
+  aimDir() { const cp = Math.cos(this.pitch); return new THREE.Vector3(-Math.sin(this.yaw) * cp, Math.sin(this.pitch), -Math.cos(this.yaw) * cp); }
+  basis() { const r = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw)), f = this.aimDir(); const u = new THREE.Vector3(-r.z * f.y, r.z * f.x - r.x * f.z, r.x * f.y).normalize(); return { r, u, f }; }
+  spreadDir(d, spread) { const { r, u } = this.basis(), a = Math.random() * 6.283, s = Math.sqrt(Math.random()) * spread; return d.clone().addScaledVector(r, Math.cos(a) * s).addScaledVector(u, Math.sin(a) * s).normalize(); }
+  muzzlePos(eye, dir) { const { r, u } = this.basis(); return eye.clone().addScaledVector(dir, 0.9).addScaledVector(r, 0.2).addScaledVector(u, -0.17); }
+  hurt(n) {
+    if (this.phase !== 'playing' || this.godT > 0) return;
+    n = this.memes.absorb(n); if (n <= 0) return;
+    this.hp -= n; this.quests.event('hurt'); const h = $('hurt'); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on');
+    this.shake = Math.max(this.shake, 0.3); this.sfx.hurt(); if (this.hp <= 0) { this.hp = 0; this.die(); }
+  }
+  updatePlayer(dt) {
+    const p = this.p, col = this.world.col, k = this.keys;
+    let ix = (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0), iz = (k.has('KeyW') ? 1 : 0) - (k.has('KeyS') ? 1 : 0);
+    const len = Math.hypot(ix, iz); if (len > 1) { ix /= len; iz /= len; }
+    const sprint = (k.has('ShiftLeft') || k.has('ShiftRight')) && iz > 0; this.sprinting = sprint;
+    let speed = (sprint ? 9.5 : 6.4) * MOD.speed;
+    const ground = col.groundAt(p.x, p.z, p.y + STEP, 0.2), inWater = p.grounded && this.isWater(ground); if (inWater) speed *= 0.82;
+    const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw), tx = (-sin * iz + cos * ix) * speed, tz = (-cos * iz - sin * ix) * speed;
+    const kk = Math.min(1, (p.grounded ? 14 : 3) * dt); p.vx += (tx - p.vx) * kk; p.vz += (tz - p.vz) * kk;
+    if (this.jumpQ && p.grounded) { p.vy = 7.8; p.grounded = false; this.sfx.jump(); this.quests.event('jump', 1); } this.jumpQ = false;
+    const steps = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / steps;
+    for (let i = 0; i < steps; i++) {
+      col.moveCircle(p, p.vx * h, p.vz * h, PLAYER_R, PLAYER_H, p.y + STEP);
+      const prevY = p.y; p.vy = p.grounded ? Math.min(p.vy, 0) : Math.max(-38, p.vy - GRAVITY * MOD.gravity * h);
+      const ny = prevY + p.vy * h, g = col.groundAt(p.x, p.z, prevY + STEP, 0.2);
+      if (p.vy <= 0 && (ny <= g + 0.001 || (p.grounded && prevY - g <= 0.5))) { p.y = g; p.vy = 0; p.grounded = true; } else { p.y = ny; p.grounded = false; }
+      if (p.vy > 0) { const c = col.ceilAt(p.x, p.z, prevY + PLAYER_H * 0.5, 0.1); if (p.y + PLAYER_H > c) { p.y = c - PLAYER_H; p.vy = 0; } }
+    }
+    if (col.unstick(p)) p.vy = 0;
+    p.x = clamp(p.x, -MAPX + 0.6, MAPX - 0.6); p.z = clamp(p.z, MAPZN + 0.6, MAPZP - 0.6);
+    const moving = Math.hypot(p.vx, p.vz) / 6.4;
+    if (p.grounded && moving > 0.15) {
+      this.bobT += dt * moving * 7.5; this.stepT -= dt * moving; this.quests.event('dist', Math.hypot(p.vx, p.vz) * dt);
+      if (this.stepT <= 0) { this.stepT = 0.4; this.sfx.step(); if (inWater) this.splash(p.x, p.y, p.z, 4, 2); }
+    }
+    this.sprintF += ((sprint && moving > 0.5 && p.grounded ? 1 : 0) - this.sprintF) * Math.min(1, dt * 8);
+    if (p.y < -12) { p.x = 0; p.z = 30; p.y = FLOOR; p.vy = 0; }
+  }
+  updateCamera(dt) {
+    const cam = this.camera, p = this.p, t = this.time, dr = MOD.drunk, moving = p.grounded ? Math.min(1, Math.hypot(p.vx, p.vz) / 6) : 0;
+    const bob = Math.sin(this.bobT) * 0.04 * moving, s = this.shake * 0.12;
+    cam.position.set(p.x + (Math.random() - 0.5) * s, p.y + EYE + bob + (Math.random() - 0.5) * s, p.z + (Math.random() - 0.5) * s);
+    cam.rotation.set(this.pitch + Math.sin(t * 1.3) * 0.03 * dr, this.yaw + Math.sin(t * 1.1) * 0.05 * dr, Math.sin(t * 1.7) * 0.07 * dr + Math.sin(this.bobT * 0.5) * 0.004 * moving);
+    const fovT = 75 + (MOD.speed > 1 ? 14 : 0) + (MOD.gravity < 1 ? 6 : 0) + dr * 4 + this.sprintF * 5 + this.kick * 1.2;
+    if (Math.abs(cam.fov - fovT) > 0.05) { cam.fov += (fovT - cam.fov) * Math.min(1, dt * 6); cam.updateProjectionMatrix(); }
+  }
+
+  /* ── оружие ── */
+  selectWeapon(i) { if (i < 0 || i >= WEAPONS.length || this.pending === i || (this.pending === null && i === this.cur)) return; this.pending = i; this.sfx.swap(); }
+  cycleWeapon(d) { const base = this.pending ?? this.cur; this.selectWeapon((base + d + WEAPONS.length) % WEAPONS.length); }
+  inspect() { if (this.inspectT <= 0 && this.reloadT <= 0 && this.pending === null && this.sinceFire > 0.4) { this.inspectT = 1.5; this.sfx.swap(); } }
+  startReload() {
+    const W = WEAPONS[this.cur], S = this.ws[this.cur];
+    if (this.reloadT > 0 || this.pending !== null || S.mag >= W.mag || S.res <= 0) return;
+    this.reloadT = W.reload; this.inspectT = 0; this.sfx.reload(); setTimeout(() => this.phase === 'playing' && this.reloadT > 0 && this.sfx.reload(), W.reload * 500);
+  }
+  updateWeapon(dt) {
+    const W = WEAPONS[this.cur], S = this.ws[this.cur];
+    this.sinceFire += dt; this.kick = Math.max(0, this.kick - dt * 6); this.flashT -= dt; this.fireCd -= dt; this.drawF = Math.min(1, this.drawF + dt / 0.55); this.inspectT = Math.max(0, this.inspectT - dt);
+    for (let i = 0; i < this.heat.length; i++) this.heat[i] = Math.max(0, this.heat[i] - dt * (i === 4 ? 0.12 : 0.3));
+    if (this.pending !== null) {
+      this.drop = Math.min(1, this.drop + dt / 0.14);
+      if (this.drop >= 1) { this.prevW = this.cur; this.cur = this.pending; this.pending = null; this.reloadT = 0; this.fireCd = 0.15; this.spin = 0; this.sinceFire = 9; this.drawF = 0; this.inspectT = 0; }
+    } else if (this.drop > 0) this.drop = Math.max(0, this.drop - dt / 0.14);
+    if (this.reloadT > 0) {
+      this.reloadT -= dt;
+      if (this.reloadT <= 0) { const take = Math.min(W.mag - S.mag, S.res); S.mag += take; S.res -= take; this.sfx.reloadDone(); this.reloadT = 0; }
+    }
+    const trigger = this.mouseDown && this.pending === null && this.reloadT <= 0;
+    if (W.id === 'mini') this.spin = trigger ? Math.min(1, this.spin + dt / 0.5) : Math.max(0, this.spin - dt / 1.3); else this.spin = 0;
+    if (trigger && this.fireCd <= 0 && this.drawF > 0.5) {
+      if (W.id === 'mini' && this.spin < 0.4) { /* раскрутка */ }
+      else if (S.mag > 0) this.fire(W, S);
+      else if (S.res > 0) this.startReload(); else { this.sfx.empty(); this.fireCd = 0.3; }
+    }
+  }
+  rayEnemy(o, d, e, maxT, pad) {
+    const p = e.group.position; let best = Infinity;
+    for (const h of e.def.hit) { const t = raySphere(o.x, o.y, o.z, d.x, d.y, d.z, p.x, p.y + h.y, p.z, h.r + pad); if (t >= 0 && t < best) best = t; }
+    if (best > maxT) return null;
+    const c = e.def.core, tc = raySphere(o.x, o.y, o.z, d.x, d.y, d.z, p.x, p.y + c.y, p.z, c.r * 1.15 + pad * 0.5);
+    return { t: best, crit: tc >= 0 && tc <= best + e.def.radius * 2 };
+  }
+  castRay(o, d, maxD, pierce) {
+    let tw = this.world.col.rayHit(o.x, o.y, o.z, d.x, d.y, d.z, maxD); if (!isFinite(tw)) tw = maxD;
+    let hits = [];
+    for (const e of this.enemies) { if (e.state !== 'alive') continue; const r = this.rayEnemy(o, d, e, tw, 0); if (r) hits.push({ e, t: r.t, crit: r.crit }); }
+    hits.sort((a, b) => a.t - b.t);
+    if (!pierce && hits.length) { hits = [hits[0]]; tw = hits[0].t; }
+    return { tw, hits };
+  }
+  aimPoint(eye, dir, maxD) { const r = this.castRay(eye, dir, maxD, false); return eye.clone().addScaledVector(dir, r.tw); }
+  corePos(e) { const p = e.group.position; return new THREE.Vector3(p.x, p.y + e.def.core.y, p.z); }
+  fire(W, S) {
+    S.mag--; this.sinceFire = 0; this.kick = 1; this.flashT = 0.06; this.heat[this.cur] = Math.min(1, this.heat[this.cur] + (W.id === 'shotgun' ? 0.6 : W.id === 'mini' ? 0.02 : W.id === 'rail' ? 0.5 : 0.04));
+    this.fireCd = 1 / (W.rate * MOD.fireRate * (W.id === 'mini' ? 0.45 + 0.55 * this.spin : 1)); this.sfx.shot(W.id); this.curSrc = W.id;
+    const eye = this.eyePos(), d = this.aimDir(), mz = this.muzzlePos(eye, d), dmg = W.dmg * MOD.dmg;
+    this.pitch += W.kick * 0.004 * (1 + Math.random()); this.yaw += (Math.random() - 0.5) * W.kick * 0.004;
+    switch (W.id) {
+      case 'arc': case 'mini': {
+        const dir = this.spreadDir(d, W.spread), r = this.castRay(eye, dir, W.range, false), end = eye.clone().addScaledVector(dir, r.tw);
+        this.beam(mz, end, W.id === 'arc' ? 0.035 : 0.02, W.id === 'arc' ? 0x9ff4ff : 0xffe28a, W.id === 'arc' ? 0.08 : 0.05);
+        if (W.id === 'arc') this.beam(mz, end, 0.1, 0x2a9bff, 0.07);
+        for (const h of r.hits) this.hitEnemy(h.e, dmg * (h.crit ? 2 : 1), h.crit, end, W.id);
+        if (!r.hits.length) this.sparks.burst(end.x, end.y, end.z, 3, 3, 0.2, 0.1, W.color);
+        const { r: rr } = this.basis(); this.sparks.emit(mz.x + rr.x * 0.1, mz.y, mz.z + rr.z * 0.1, rr.x * rand(1, 3), rand(1, 3), rr.z * rand(1, 3), 0.5, 0.07, 0xffd060, 14);
+        break;
+      }
+      case 'shotgun': {
+        const map = new Map();
+        for (let i = 0; i < W.pellets; i++) {
+          const dir = this.spreadDir(d, W.spread), r = this.castRay(eye, dir, W.range, false), end = eye.clone().addScaledVector(dir, r.tw);
+          this.beam(mz, end, 0.018, 0xffd9a0, 0.07);
+          if (!r.hits.length) this.sparks.burst(end.x, end.y, end.z, 1, 2, 0.15, 0.08, 0xffd9a0);
+          for (const h of r.hits) { const o = map.get(h.e) || { dmg: 0, crit: false, pt: end }; o.dmg += dmg * (h.crit ? 2 : 1); o.crit = o.crit || h.crit; o.pt = end; map.set(h.e, o); }
+        }
+        for (const [e, o] of map) this.hitEnemy(e, o.dmg * Math.max(0.35, 1 - e.group.position.distanceTo(eye) / 70), o.crit, o.pt, W.id);
+        this.sparks.burst(mz.x, mz.y, mz.z, 14, 6, 0.25, 0.12, 0xffc070); this.shake = Math.max(this.shake, 0.15);
+        break;
+      }
+      case 'rail': {
+        const r = this.castRay(eye, d, W.range, true), end = eye.clone().addScaledVector(d, r.tw);
+        this.beam(mz, end, 0.04, 0xffffff, 0.5); this.beam(mz, end, 0.16, 0x66d8ff, 0.55); this.beam(mz, end, 0.34, 0x2a7bff, 0.4);
+        const len = mz.distanceTo(end); for (let i = 0; i < 26; i++) { const q = mz.clone().lerp(end, Math.random()); this.sparks.emit(q.x, q.y, q.z, rand(-1, 1), rand(-1, 1), rand(-1, 1), 0.5, 0.14, 0x9fe0ff); }
+        for (let t = 2; t < len; t += 2.5) { const q = mz.clone().addScaledVector(d, t); this.sparks.emit(q.x, q.y, q.z, 0, 0, 0, 0.35, 0.3, 0x9fe0ff); }
+        for (const h of r.hits) this.hitEnemy(h.e, dmg * (h.crit ? 2 : 1), h.crit, eye.clone().addScaledVector(d, h.t), W.id);
+        this.sparks.burst(end.x, end.y, end.z, 14, 5, 0.4, 0.2, 0xbfeaff); this.shake = Math.max(this.shake, 0.35);
+        break;
+      }
+      case 'rocket': case 'plasma': {
+        const ap = this.aimPoint(eye, d, 120), dir = ap.clone().sub(mz).normalize(), speed = W.id === 'rocket' ? 36 : 44;
+        const mesh = new THREE.Group(), core = new THREE.Mesh(this.projGeo, new THREE.MeshBasicMaterial({ color: W.id === 'rocket' ? 0xffb060 : 0x9dffbd })); core.scale.setScalar(W.id === 'rocket' ? 0.7 : 0.9); mesh.add(core);
+        const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: W.color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); gl.scale.setScalar(W.id === 'rocket' ? 1.1 : 1.3); mesh.add(gl);
+        mesh.position.copy(mz); this.scene.add(mesh);
+        this.pbolts.push({ mesh, vx: dir.x * speed, vy: dir.y * speed, vz: dir.z * speed, life: 4, type: W.id, dmg: W.dmg, color: W.color });
+        this.shake = Math.max(this.shake, W.id === 'rocket' ? 0.3 : 0.05);
+        this.sparks.burst(mz.x, mz.y, mz.z, W.id === 'rocket' ? 18 : 8, 4, 0.35, 0.18, W.id === 'rocket' ? 0xffc070 : 0x9dffbd);
+        break;
+      }
+      case 'tesla': {
+        let first = null, bt = Infinity;
+        for (const e of this.enemies) {
+          if (e.state !== 'alive') continue; const r = this.rayEnemy(eye, d, e, W.range, 0.9); if (!r || r.t >= bt) continue;
+          const cp = this.corePos(e); if (!this.hasLOS(eye.x, eye.y, eye.z, cp.x, cp.y, cp.z)) continue; first = e; bt = r.t;
+        }
+        if (!first) { const end = this.aimPoint(eye, d, 14); this.lightning(mz, end, 0xc9b6ff); this.sparks.burst(end.x, end.y, end.z, 6, 4, 0.25, 0.15, 0xe3d6ff); break; }
+        const list = [first];
+        for (let i = 0; i < 4; i++) {
+          const last = list[list.length - 1], lp = this.corePos(last); let nx = null, nd = 8;
+          for (const e of this.enemies) { if (e.state !== 'alive' || list.includes(e)) continue; const dd = this.corePos(e).distanceTo(lp); if (dd < nd && this.hasLOS(lp.x, lp.y, lp.z, ...this.corePos(e).toArray())) { nd = dd; nx = e; } }
+          if (!nx) break; list.push(nx);
+        }
+        list.forEach((e, i) => { const cp = this.corePos(e); this.lightning(i === 0 ? mz : this.corePos(list[i - 1]), cp, 0xc9b6ff); this.hitEnemy(e, dmg * (1 - i * 0.13), false, cp, W.id); this.sparks.burst(cp.x, cp.y, cp.z, 8, 5, 0.3, 0.16, 0xe3d6ff); });
+        break;
+      }
+    }
+    if (S.mag <= 0 && S.res > 0) setTimeout(() => this.phase === 'playing' && this.startReload(), 250);
+  }
+  hitEnemy(e, dmg, crit, pt, src) {
+    if (e.kind === 'boss' && e.stunT > 0) dmg *= 1.3;
+    const killed = e.damage(dmg); this.markHit(killed); this.sfx.hit(crit);
+    this.water.burst(pt.x, pt.y, pt.z, crit ? 8 : 4, 3.5, 0.45, 0.13, e.invuln ? 0xffe45a : 0xa6dcff, 10);
+    if (crit) { this.sparks.burst(pt.x, pt.y, pt.z, 5, 4, 0.25, 0.12, 0xfff1a0); this.quests.event('crit', 1); }
+    if (killed) this.killEnemy(e, src);
+  }
+  markHit(kill) { const h = this.ui.hitm; h.classList.remove('kill'); if (kill) h.classList.add('kill'); h.classList.add('on'); clearTimeout(this._hm); this._hm = setTimeout(() => h.classList.remove('on'), 90); }
+  updatePbolts(dt) {
+    const col = this.world.col;
+    for (let i = this.pbolts.length - 1; i >= 0; i--) {
+      const pr = this.pbolts[i], m = pr.mesh.position, L0 = Math.hypot(pr.vx, pr.vy, pr.vz) * dt, n = { x: pr.vx * dt / L0, y: pr.vy * dt / L0, z: pr.vz * dt / L0 };
+      const wallT = col.rayHit(m.x, m.y, m.z, n.x, n.y, n.z, L0 + 0.15); let hitT = Math.min(L0 + 0.15, wallT), hitE = null;
+      for (const e of this.enemies) { if (e.state !== 'alive') continue; const r = this.rayEnemy(m, n, e, hitT, 0.18); if (r && r.t < hitT) { hitT = r.t; hitE = e; } }
+      pr.life -= dt;
+      if (hitE || wallT <= L0 + 0.15 || pr.life <= 0) {
+        const hx = m.x + n.x * Math.min(hitT, L0), hy = m.y + n.y * Math.min(hitT, L0), hz = m.z + n.z * Math.min(hitT, L0);
+        if (pr.type === 'rocket') { if (hitE) this.hitEnemy(hitE, pr.dmg * 0.5 * MOD.dmg, false, new THREE.Vector3(hx, hy, hz), 'rocket'); this.explode(hx, hy, hz, 5.2, pr.dmg, hitE, true, 'rocket', 0xffa040); }
+        else this.explode(hx, hy, hz, 2.6, pr.dmg * 0.6, null, false, 'plasma', 0x7dffa8, hitE ? () => this.hitEnemy(hitE, pr.dmg * 0.55 * MOD.dmg, false, new THREE.Vector3(hx, hy, hz), 'plasma') : null);
+        this.scene.remove(pr.mesh); pr.mesh.traverse((o) => { if (o.material) o.material.dispose(); }); this.pbolts.splice(i, 1); continue;
+      }
+      m.x += pr.vx * dt; m.y += pr.vy * dt; m.z += pr.vz * dt;
+      if (pr.type === 'rocket') { this.sparks.emit(m.x, m.y, m.z, rand(-0.4, 0.4), rand(-0.4, 0.4), rand(-0.4, 0.4), 0.45, 0.28, 0xffb060); this.water.emit(m.x, m.y, m.z, 0, 0.3, 0, 0.8, 0.35, 0xcfd8dc); }
+      else this.sparks.emit(m.x, m.y, m.z, rand(-0.3, 0.3), rand(-0.3, 0.3), rand(-0.3, 0.3), 0.3, 0.22, 0x7dffa8);
+    }
+  }
+  explode(x, y, z, radius, dmg, skip, hurtP, src, color = 0xffb25a, extra) {
+    this.sfx.explode(); const p = this.p;
+    this.sparks.burst(x, y, z, 40, radius * 2.2, 0.6, 0.3, color); this.water.burst(x, y, z, 24, radius * 1.8, 0.8, 0.3, 0xcfd8dc, 4, 2);
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false }), sph = new THREE.Mesh(GEO.sph, mat); sph.userData.shared = true; sph.position.set(x, y, z);
+    this.addFx({ objs: [sph], dur: 0.3, tick: (f) => { sph.scale.setScalar(0.3 + f * radius); mat.opacity = 0.7 * (1 - f); } });
+    if (extra) extra();
+    const mult = src === 'bomb' ? 1 : MOD.dmg;
+    for (const e of this.enemies.slice()) {
+      if (e.state !== 'alive' || e === skip) continue; const ep = e.group.position, cy = ep.y + e.def.core.y;
+      const d = Math.hypot(ep.x - x, cy - y, ep.z - z) - e.def.radius * 0.6; if (d >= radius) continue;
+      const f = clamp(1 - d / radius, 0.25, 1), killed = e.damage(dmg * f * mult), dd = Math.hypot(ep.x - x, ep.z - z) || 1;
+      if (e.kind !== 'boss' && e.kind !== 'pylon') { e.kbx += ((ep.x - x) / dd) * 9 * f; e.kbz += ((ep.z - z) / dd) * 9 * f; }
+      if (killed) this.killEnemy(e, src); else this.markHit(false);
+    }
+    if (hurtP) {
+      const d = Math.hypot(p.x - x, p.y + 1 - y, p.z - z), f = clamp(1 - d / (radius + 1), 0, 1);
+      if (f > 0.1) this.hurt(Math.round((src === 'bomb' ? 30 : 16) * f));
+      const dd = Math.hypot(p.x - x, p.z - z) || 1; p.vx += ((p.x - x) / dd) * 10 * f; p.vz += ((p.z - z) / dd) * 10 * f; p.vy = Math.max(p.vy, 7 * f); if (f > 0.2) p.grounded = false;
+    }
+    this.shake = Math.max(this.shake, clamp(1 - Math.hypot(p.x - x, p.z - z) / 25, 0, 0.7));
+  }
+  shockwave() {
+    if (this.shockT > 0 || this.phase !== 'playing') return;
+    this.shockT = SHOCK_CD - 1.2 * Save.d.perks.shock; this.sfx.shock(); this.shake = Math.max(this.shake, 0.4);
+    const x = this.p.x, y = this.p.y, z = this.p.z; let n = 0;
+    for (const e of this.enemies.slice()) {
+      if (e.state !== 'alive') continue; const dx = e.group.position.x - x, dz = e.group.position.z - z, d = Math.hypot(dx, dz);
+      if (d > SHOCK_R + e.def.radius || Math.abs(e.group.position.y - y) > 6) continue; n++;
+      const f = 1 - d / (SHOCK_R + e.def.radius), killed = e.damage((30 + 60 * f) * (e.kind === 'boss' ? 0.5 : 1));
+      const push = (e.kind === 'golem' ? 5 : e.kind === 'boss' || e.kind === 'pylon' ? 0 : 14) * (0.4 + f);
+      e.kbx += (dx / (d || 1)) * push; e.kbz += (dz / (d || 1)) * push; e.attackCd += 1.2; e.shootCd += 1.2;
+      this.sparks.burst(e.group.position.x, e.group.position.y + 1, e.group.position.z, 10, 6, 0.4, 0.2, 0xfff1a0);
+      if (killed) this.killEnemy(e, 'shock');
+    }
+    this.markHit(false); this.quests.event('shock', n);
+    for (let i = this.projectiles.length - 1; i >= 0; i--) { const pr = this.projectiles[i]; if (Math.hypot(pr.mesh.position.x - x, pr.mesh.position.z - z) < SHOCK_R) { this.splash(pr.mesh.position.x, pr.mesh.position.y, pr.mesh.position.z, 6, 2); this.scene.remove(pr.mesh); this.projectiles.splice(i, 1); } }
+    this.flatRing(x, y, z, 0.5, SHOCK_R, 0.6, 0x9fe8ff, 0.9);
+    const dm = new THREE.MeshBasicMaterial({ color: 0x66c8ff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), dome = new THREE.Mesh(GEO.sph, dm); dome.userData.shared = true; dome.position.set(x, y, z);
+    this.addFx({ objs: [dome], dur: 0.6, tick: (f) => { dome.scale.setScalar(0.5 + f * SHOCK_R); dm.opacity = 0.35 * (1 - f); } });
+  }
+  updateWeaponView(dt) {
+    const W = WEAPONS[this.cur], v = W.view, h = this.holder, p = this.p, bobAmt = p.grounded ? Math.min(1, Math.hypot(p.vx, p.vz) / 6) : 0;
+    this.models.forEach((m, i) => { m.group.visible = i === this.cur; });
+    const rl = this.reloadT > 0 ? Math.sin(Math.PI * clamp(1 - this.reloadT / W.reload, 0, 1)) : 0, dr = ease(this.drawF), dr1 = 1 - dr;
+    const kz = this.kick * 0.045 * W.kick, kr = this.kick * 0.06 * W.kick, sp = this.sprintF;
+    let ins = 0, insY = 0, insP = 0; if (this.inspectT > 0) { const i = 1 - this.inspectT / 1.5, e = ease(clamp(i * 1.15, 0, 1)); ins = e * Math.PI * 2; insP = Math.sin(Math.PI * i) * 0.55; insY = Math.sin(Math.PI * i) * 0.05; }
+    const jump = p.grounded ? 0 : clamp(p.vy * 0.004, -0.03, 0.03);
+    h.position.set(v[0] + Math.sin(this.bobT * 0.5) * 0.012 * bobAmt + this.swayX * 0.02 - sp * 0.07, v[1] + Math.abs(Math.sin(this.bobT * 0.5)) * 0.012 * bobAmt - this.drop * 0.38 - rl * 0.12 + this.swayY * 0.02 - dr1 * 0.18 - sp * 0.04 + insY + jump, v[2] + kz - sp * 0.05);
+    h.rotation.set(kr - this.drop * 0.9 + rl * 0.55 + dr1 * 0.7 + insP - sp * 0.12, this.swayX * 0.05 + sp * 0.4 + ins + dr1 * 0.4, rl * 0.35 + dr1 * (this.cur % 2 ? -0.6 : 0.6) - sp * 0.28);
+    h.scale.setScalar(v[3]);
+    this.models[this.cur].anim({ t: this.time, kick: this.kick, since: this.sinceFire, spin: this.spin, f: this.reloadT > 0 ? clamp(1 - this.reloadT / W.reload, 0, 1) : -1, loaded: this.ws[this.cur].mag > 0, heat: this.heat[this.cur], flashT: this.flashT }, dt);
+  }
+
+  /* ── главное обновление ── */
+  update(dt) {
+    const oy = this.yaw, op = this.pitch; this.godT = Math.max(0, this.godT - dt);
+    this.updatePlayer(dt); this.updateWeapon(dt); this.updateWaves(dt); this.memes.update(dt); this.quests.update(dt);
+    for (let i = this.enemies.length - 1; i >= 0; i--) this.updateEnemy(this.enemies[i], dt, i);
+    this.separate(); this.updateProjectiles(dt); this.updatePbolts(dt); this.updateFxs(dt); this.updateBeams(dt);
+    this.water.update(dt); this.sparks.update(dt);
+    if (Math.random() < 0.7) this.water.emit(rand(-6, 6), 0.5, -2.3, rand(-0.3, 0.3), rand(1, 3), rand(0.5, 1.5), 1.2, 0.5, 0xe6f8ff, 1);
+    this.shockT = Math.max(0, this.shockT - dt); this.shake = Math.max(0, this.shake - dt * 1.8);
+    if (this.radioT > 0) { this.radioT -= dt; if (this.radioT <= 0) this.ui.radio.classList.remove('on'); }
+    this.swayX += (clamp((oy - this.yaw) * 6, -1, 1) - this.swayX) * Math.min(1, dt * 8); this.swayY += (clamp((op - this.pitch) * 6, -1, 1) - this.swayY) * Math.min(1, dt * 8);
+    this.updateCamera(dt); this.updateWeaponView(dt);
+    const wp = this.wCamera; wp.position.set(0, 0, 0);
+  }
+
+  /* ── волны ── */
+  makeQueue(n) {
+    const boss = n % 5 === 0, q = [];
+    const drops = boss ? 4 : 5 + 2 * n, elem = boss ? 2 : n >= 2 ? Math.floor(n * 1.3) : 0, gol = boss ? 0 : n >= 4 ? Math.floor((n - 2) / 2) : 0;
+    for (let i = 0; i < drops; i++) q.push('drop'); for (let i = 0; i < elem; i++) q.push('elemental');
+    for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
+    for (let i = 0; i < gol; i++) q.splice(Math.floor(((i + 1) / (gol + 1)) * q.length), 0, 'golem');
+    return q;
+  }
+  beginWave(n) {
+    this.wave = n; this.waveState = 'spawning'; this.queue = this.makeQueue(n); this.spawnTimer = 1; this.sfx.wave();
+    const boss = n % 5 === 0, lvl = n / 5;
+    this.banner(boss ? 'ВОЛНА ' + n + ' · БОСС' : 'ВОЛНА ' + n, boss ? 'Повелитель Потока ' + (['I', 'II', 'III'][lvl - 1] || lvl) : chapterOf(n));
+    if (boss) { this.spawnEnemy('boss', { x: 0, z: 22, base: FLOOR }, lvl); this.sfx.roar(); this.shake = Math.max(this.shake, 0.6); }
+    const st = STORY[n]; if (st) setTimeout(() => this.phase === 'playing' && this.wave === n && this.radio(st[0], st[1]), 1800); else if (n % 5 === 1 || n === 2) setTimeout(() => this.phase === 'playing' && this.wave === n && this.radio('Тётя Люда', pick(WAVE_QUIPS)), 1800);
+  }
+  updateWaves(dt) {
+    const alive = this.enemies.filter((e) => e.state !== 'dying').length;
+    if (this.waveState === 'spawning') {
+      this.spawnTimer -= dt; const cap = Math.min(22, 9 + this.wave);
+      if (this.spawnTimer <= 0 && alive < cap && this.queue.length) { this.spawnEnemy(this.queue.shift()); this.spawnTimer = Math.max(0.35, 1.0 - this.wave * 0.05); }
+      if (!this.queue.length) this.waveState = 'fighting';
+    } else if (this.waveState === 'cleared') {
+      this.waveTimer -= dt;
+      if (this.waveTimer <= 0) { if (this.wave === 15 && !this.won) { this.win(); this.waveTimer = 3; return; } this.beginWave(this.wave + 1); }
+    } else if (this.waveState === 'fighting' && alive === 0) {
+      const bonus = 100 * this.wave; this.score += bonus; this.hp = Math.min(this.maxHp, this.hp + 25); this.runRub += 20 + this.wave * 6;
+      this.ws.forEach((s, i) => { s.res = Math.min(WEAPONS[i].max, s.res + Math.ceil(WEAPONS[i].max * 0.25)); });
+      this.say('Волна отбита! +' + bonus + ' очков, +25 HP, пополнение боезапаса'); this.sfx.pickup(); this.waveState = 'cleared'; this.waveTimer = 3.2; this.quests.event('wave', this.wave);
+    }
+  }
+  spawnPos() {
+    const pl = this.p, all = this.world.spawns;
+    let c = all.filter((s) => { const d = Math.hypot(s.x - pl.x, s.z - pl.z); return d > 16 && d < 65 && Math.abs(s.base - pl.y) < 9.5; });
+    if (!c.length) c = all.filter((s) => Math.hypot(s.x - pl.x, s.z - pl.z) > 10); if (!c.length) c = all;
+    const s = pick(c); return { x: s.x + (Math.random() - 0.5) * 1.5, z: s.z + (Math.random() - 0.5) * 1.2, base: s.base };
+  }
+  spawnEnemy(kind, at, lvl) {
+    const e = new Enemy(kind, this.wave, lvl || Math.max(1, Math.ceil(this.wave / 5))), s = at || this.spawnPos(), col = this.world.col, base = s.base ?? FLOOR;
+    e.group.position.set(s.x, col.groundAt(s.x, s.z, base + 0.8, 0.05), s.z);
+    col.pushOut(e.group.position, e.def.radius, e.def.height, e.group.position.y + STEP);
+    this.scene.add(e.group); this.enemies.push(e);
+    if (kind === 'boss') { e.pylons = []; e.links = []; e.actCd = 2.2; e.act = null; e.stunT = 0; e.armTarget = 0; }
+    this.splash(s.x, e.group.position.y, s.z, kind === 'boss' ? 50 : 16, kind === 'boss' ? 6 : 3.5); this.sfx.spawn();
+    return e;
+  }
+  dissolve(e) { if (e.state === 'dying') return; e.startDying(); const pos = e.group.position; this.water.burst(pos.x, pos.y + e.def.height * 0.5, pos.z, 24, 5, 0.8, 0.2, 0xa6dcff, 12); }
+  killEnemy(e, src) {
+    if (e.state === 'dying') return;
+    e.startDying(); const pos = e.group.position; this.score += Math.round(e.def.score * MOD.score); if (e.kind !== 'pylon') this.kills++;
+    this.memes.rollDrop(e); this.sfx.kill();
+    const n = e.kind === 'boss' ? 160 : e.kind === 'golem' ? 55 : e.kind === 'elemental' ? 32 : e.kind === 'pylon' ? 40 : 16;
+    this.water.burst(pos.x, pos.y + e.def.height * 0.5, pos.z, n, 5 + e.def.height, 0.9, 0.16 + e.def.radius * 0.1, e.kind === 'pylon' ? 0xffe45a : 0xa6dcff, 12);
+    this.sparks.burst(pos.x, pos.y + e.def.core.y, pos.z, 10, 4, 0.4, 0.2, e.kind === 'golem' || e.kind === 'pylon' ? 0xfff1a0 : 0xbdf6ff);
+    this.quests.event('kill', { kind: e.kind, src: src || this.curSrc });
+    if (e.kind === 'pylon') this.memes.floatText(pos.x, pos.y + 3.2, pos.z, 'НАСОС СЛОМАН', '#ffe45a');
+    if (e.kind === 'boss') this.onBossDead(e);
+  }
+  onBossDead(e) {
+    this.cleanupBoss(e); for (const o of this.enemies) if (o !== e && o.state !== 'dying') this.dissolve(o);
+    for (const f of this.fxs) if (f.owner === e) f.cancel = true;
+    Save.d.bosses++; this.runRub += 150 + 60 * e.bossLvl; this.shake = 1; this.sfx.explode(); this.sfx.roar(); this.quests.event('boss', 1);
+    const pos = e.group.position; this.sparks.burst(pos.x, pos.y + 3, pos.z, 120, 14, 1.2, 0.5, 0xff9af6);
+    this.flatRing(pos.x, pos.y, pos.z, 1, 24, 1.2, 0xff9af6, 0.9);
+    this.memes.banner('💀', 'ПОВЕЛИТЕЛЬ ПОТОКА ПОВЕРЖЕН', 'Премия +' + (150 + 60 * e.bossLvl) + ' ₽. Начальство довольно, вода — не очень.');
+    this.ui.bossbar.classList.add('off');
+  }
+
+  /* ── враги ── */
+  hasLOS(fx, fy, fz, tx, ty, tz) {
+    const dx = tx - fx, dy = ty - fy, dz = tz - fz, d = Math.hypot(dx, dy, dz); if (d < 0.1) return true;
+    return this.world.col.rayHit(fx, fy, fz, dx / d, dy / d, dz / d, d) > d - 0.4;
+  }
+  shootBolt(e, spreadYaw = 0, speed = 13, dmg = 10) {
+    const p = this.p, pos = e.group.position, sy = pos.y + e.def.core.y;
+    let dx = p.x - pos.x, dy = p.y + 1.1 - sy, dz = p.z - pos.z; const d = Math.hypot(dx, dy, dz) || 1; dx /= d; dy /= d; dz /= d;
+    if (spreadYaw) { const c = Math.cos(spreadYaw), s = Math.sin(spreadYaw), nx = dx * c - dz * s, nz = dx * s + dz * c; dx = nx; dz = nz; }
+    this.fireBolt(pos.x + dx * (e.def.radius + 0.3), sy + dy * (e.def.radius + 0.3), pos.z + dz * (e.def.radius + 0.3), dx, dy, dz, speed, dmg, e.kind === 'boss' ? 1.5 : 1);
+  }
+  fireBolt(x, y, z, dx, dy, dz, speed, dmg, scale = 1) {
+    const mesh = new THREE.Mesh(this.projGeo, this.projMat); mesh.position.set(x, y, z); mesh.scale.setScalar(scale); this.scene.add(mesh);
+    this.projectiles.push({ mesh, vx: dx * speed, vy: dy * speed, vz: dz * speed, life: 6, dmg }); this.sfx.enemyShot();
+  }
+  updateProjectiles(dt) {
+    const p = this.p, col = this.world.col;
+    for (let i = this.projectiles.length - 1; i >= 0; i--) {
+      const pr = this.projectiles[i], m = pr.mesh.position, dx = pr.vx * dt, dy = pr.vy * dt, dz = pr.vz * dt, L = Math.hypot(dx, dy, dz) || 0.0001;
+      const wallT = col.rayHit(m.x, m.y, m.z, dx / L, dy / L, dz / L, L + 0.1); pr.life -= dt; let remove = pr.life <= 0;
+      if (!remove && wallT <= L + 0.1) { this.splash(m.x, m.y, m.z, 8, 2.5); remove = true; } else { m.x += dx; m.y += dy; m.z += dz; }
+      this.water.emit(m.x, m.y, m.z, 0, 0, 0, 0.3, 0.2, 0x8be8ff);
+      if (!remove && Math.hypot(m.x - p.x, m.z - p.z) < 0.6 && m.y > p.y - 0.1 && m.y < p.y + PLAYER_H + 0.1) { this.hurt(pr.dmg); this.splash(m.x, m.y, m.z, 10, 3); remove = true; }
+      if (remove) { this.scene.remove(pr.mesh); this.projectiles.splice(i, 1); }
+    }
+  }
+  updateEnemy(e, dt, index) {
+    const col = this.world.col, p = this.p, pos = e.group.position, def = e.def;
+    e.animate(dt);
+    if (e.state === 'dying') { if (e.stateT > e.dieT) { this.scene.remove(e.group); e.dispose(); this.enemies.splice(index, 1); } return; }
+    if (e.state === 'spawning') return;
+    if (e.kind === 'pylon') { e.group.rotation.y += dt * 0.5; return; }
+    let dx = p.x - pos.x, dz = p.z - pos.z; const dist = Math.hypot(dx, dz) || 0.001; dx /= dist; dz /= dist; const dy = p.y - pos.y;
+    const noTurn = e.kind === 'boss' && e.act && (e.act.type === 'dash' && e.act.t > 0.6);
+    if (!noTurn) e.group.rotation.y += angDiff(e.group.rotation.y, Math.atan2(dx, dz)) * Math.min(1, dt * (e.kind === 'boss' ? 4 : 7));
+    e.losT -= dt;
+    if (e.losT <= 0) { e.losT = 0.18 + Math.random() * 0.1; e.sees = e.kind === 'elemental' || e.kind === 'boss' ? this.hasLOS(pos.x, pos.y + def.core.y, pos.z, p.x, p.y + 1.1, p.z) : false; }
+    e.freeze = false; if (e.kind === 'boss') this.updateBoss(e, dt, dist);
+    if (e.state !== 'alive') return;
+    let want = 0, strafe = 0;
+    switch (e.kind) {
+      case 'drop': want = 1; break;
+      case 'elemental': if (e.sees && dist <= 12) { if (dist < 5) want = -0.7; else strafe = e.side * 0.6; } else want = 1; break;
+      case 'golem': want = dist > 1.6 + def.radius ? 1 : 0; break;
+      case 'boss': if (dist < 9 && e.sees) { want = -0.2; strafe = e.side * 0.4; } else if (dist > 10 || !e.sees) want = 1; break;
+    }
+    if (e.freeze) { want = 0; strafe = 0; }
+    const probe = (ux, uz) => this.nav.walkable(pos.x + ux * (def.radius + 0.7), pos.z + uz * (def.radius + 0.7), pos.y);
+    const safeDir = (mx, mz) => { const l = Math.hypot(mx, mz); if (l < 1e-4) return [0, 0]; const ux = mx / l, uz = mz / l; for (const a of [0, 0.6, -0.6, 1.2, -1.2]) { const c = Math.cos(a), s = Math.sin(a), vx = ux * c - uz * s, vz = ux * s + uz * c; if (probe(vx, vz)) return [vx * l, vz * l]; } return [0, 0]; };
+    let mdx = 0, mdz = 0;
+    if (want > 0) { mdx = dx; mdz = dz; }
+    else if (want < 0 || strafe) { const r = safeDir(dx * want - dz * strafe, dz * want + dx * strafe); mdx = r[0]; mdz = r[1]; }
+    e.ooze = want > 0 && e.blockT > 0.15 && p.y > pos.y + 0.7;
+    if (e.blockT > 0.3 && !e.ooze && dist > 2.6) { const a = e.side * 1.25, c = Math.cos(a), s = Math.sin(a), nx = mdx * c - mdz * s, nz = mdx * s + mdz * c; mdx = nx; mdz = nz; }
+    const boost = e.kind === 'boss' ? 1 + 0.18 * (e.phase - 1) : 1;
+    const speed = def.speed * e.speedMul * boost * MOD.enemySpeed * (e.windup > 0 ? 0.05 : 1), tvx = mdx * speed, tvz = mdz * speed, k = Math.min(1, dt * 6);
+    e.vx += (tvx - e.vx) * k; e.vz += (tvz - e.vz) * k; e.kbx *= Math.exp(-dt * 5); e.kbz *= Math.exp(-dt * 5);
+    const ox = pos.x, oz = pos.z, stepUp = pos.y + STEP;
+    col.moveCircle(pos, (e.vx + e.kbx) * dt, (e.vz + e.kbz) * dt, def.radius, def.height, stepUp);
+    pos.x = clamp(pos.x, -MAPX + 1, MAPX - 1); pos.z = clamp(pos.z, MAPZN + 1, MAPZP - 1);
+    const moved = Math.hypot(pos.x - ox, pos.z - oz), intended = Math.hypot(tvx, tvz) * dt; e.moving = moved > 0.002;
+    if (intended > 0.001 && moved < intended * 0.4) e.blockT += dt; else e.blockT = Math.max(0, e.blockT - dt * 2);
+    if (e.blockT > 2.4) { e.side = -e.side; e.blockT = 0.9; }
+    const maxTop = p.y + 0.35, ct = e.ooze ? col.climbTarget(pos, def.radius, stepUp, maxTop) : -Infinity;
+    const gy = col.groundAt(pos.x, pos.z, Math.max(stepUp, ct > -Infinity ? ct : stepUp), 0.05), targetY = ct > -Infinity ? Math.max(ct, gy) : gy;
+    pos.y += clamp(targetY - pos.y, -14 * dt, 6 * dt);
+    e.stuckT = (e.stuckT || 0) + dt;
+    if (e.stuckT > 5) { if (e.kind !== 'boss' && Math.hypot(pos.x - (e.stuckX ?? pos.x), pos.z - (e.stuckZ ?? pos.z)) < 0.9 && dist > 4 && !e.sees) { const s = this.spawnPos(); this.splash(pos.x, pos.y, pos.z, 10, 3); pos.set(s.x, col.groundAt(s.x, s.z, s.base + 0.8, 0.05), s.z); col.pushOut(pos, def.radius, def.height, pos.y + STEP); this.splash(s.x, pos.y, s.z, 10, 3); } e.stuckT = 0; e.stuckX = pos.x; e.stuckZ = pos.z; }
+    e.attackCd -= dt; e.shootCd -= dt;
+    if (e.kind !== 'boss') e.armPose += ((e.windup > 0 ? 1 : e.shootCd > 0 && e.shootCd < 0.25 && e.kind === 'elemental' ? 0.7 : 0) - e.armPose) * Math.min(1, dt * 10);
+    const reach = def.radius + PLAYER_R + 0.55, chestY = pos.y + def.core.y;
+    if (e.kind === 'drop') {
+      if (dist < reach + 0.1 && Math.abs(dy) < 1.8) { this.hurt(def.melee); this.splash(pos.x, pos.y, pos.z, 18, 4); e.hp = 0; e.startDying(); this.sfx.kill(); }
+    } else if (e.kind === 'elemental') {
+      if (dist < reach && Math.abs(dy) < 2 && e.attackCd <= 0) { this.hurt(def.melee); e.attackCd = 1.2; this.splash(p.x, p.y + 1, p.z, 8, 3); }
+      if (dist < 28 && dist > 3 && e.shootCd <= 0 && this.hasLOS(pos.x, chestY, pos.z, p.x, p.y + 1.1, p.z)) { this.shootBolt(e, (Math.random() - 0.5) * 0.08, 12 + this.wave * 0.4, Math.round(10 + this.wave * 0.3)); e.shootCd = Math.max(1.1, 2.6 - this.wave * 0.08) + Math.random() * 1.2; }
+      else if (e.shootCd <= 0) e.shootCd = 0.4;
+    } else if (e.kind === 'golem') {
+      if (e.windup > 0) { e.windup -= dt; if (e.windup <= 0) { this.slam(e, 4.4); e.attackCd = 2.4; } }
+      else if (e.attackCd <= 0 && dist < 3.4 && Math.abs(dy) < 2.5) e.windup = 0.85;
+      if (dist > 7 && dist < 20 && e.shootCd <= 0 && this.hasLOS(pos.x, chestY, pos.z, p.x, p.y + 1.1, p.z)) { this.shootBolt(e, 0, 10, 14); e.shootCd = 4 + Math.random() * 2; } else if (e.shootCd <= 0) e.shootCd = 0.6;
+    }
+  }
+  slam(e, radius) {
+    const pos = e.group.position, p = this.p; this.sfx.slam(); const d = Math.hypot(p.x - pos.x, p.z - pos.z);
+    this.shake = Math.max(this.shake, clamp(1 - d / 18, 0.1, 0.9));
+    if (d < radius + PLAYER_R && Math.abs(p.y - pos.y) < 2.2) { this.hurt(Math.round(e.def.melee * (1 - 0.4 * (d / radius)))); p.vx += ((p.x - pos.x) / (d || 1)) * 9; p.vz += ((p.z - pos.z) / (d || 1)) * 9; }
+    this.water.burst(pos.x, pos.y + 0.2, pos.z, 50, radius * 2.2, 0.8, 0.2, 0xbfe9ff, 12, 3); this.flatRing(pos.x, pos.y, pos.z, 0.5, radius, 0.45, 0xffb25a);
+  }
+  separate() {
+    const list = this.enemies;
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i]; if (a.state !== 'alive' || a.kind === 'pylon') continue;
+      for (let j = i + 1; j < list.length; j++) {
+        const b = list[j]; if (b.state !== 'alive' || b.kind === 'pylon') continue;
+        const dx = b.group.position.x - a.group.position.x, dz = b.group.position.z - a.group.position.z, d = Math.hypot(dx, dz), min = (a.def.radius + b.def.radius) * 0.85;
+        if (d < min && d > 0.0001) { const push = (min - d) * 0.5, nx = dx / d, nz = dz / d, wa = b.def.radius / (a.def.radius + b.def.radius); a.group.position.x -= nx * push * wa; a.group.position.z -= nz * push * wa; b.group.position.x += nx * push * (1 - wa); b.group.position.z += nz * push * (1 - wa); }
+      }
+    }
+  }
+
+  /* ───────── БОСС: «Повелитель Потока» ───────── */
+  bossDmg(e) { return 1 + 0.2 * (e.bossLvl - 1); }
+  telegraph(x, y, z, r, delay, color, onFire, owner) {
+    const mk = (g, op) => new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false }));
+    const ring = mk(new THREE.RingGeometry(r * 0.9, r, 40), 0.8), disc = mk(new THREE.CircleGeometry(r, 32), 0.2);
+    ring.rotation.x = disc.rotation.x = -Math.PI / 2; ring.position.set(x, y + 0.1, z); disc.position.set(x, y + 0.09, z);
+    this.addFx({ objs: [ring, disc], dur: delay, owner, tick: (f) => { disc.scale.setScalar(Math.max(0.05, f)); disc.material.opacity = 0.12 + 0.3 * f; ring.material.opacity = 0.5 + 0.5 * Math.abs(Math.sin(f * 22)); }, onEnd: onFire });
+  }
+  geyser(x, y, z, r, dmg, owner) {
+    this.sfx.geyser(); this.water.burst(x, y + 1, z, 60, 8, 0.9, 0.3, 0xbfe9ff, 12, 9); this.sparks.burst(x, y + 1, z, 16, 6, 0.5, 0.2, 0x9fe8ff, 6, 6);
+    const m = new THREE.MeshBasicMaterial({ color: 0x8fdcff, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }), col = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.8, r, 1, 20, 1, true), m); col.position.set(x, y + 0.5, z);
+    this.addFx({ objs: [col], dur: 0.55, owner, tick: (f) => { col.scale.set(1 - f * 0.4, 1 + Math.sin(Math.min(1, f * 3) * 1.57) * 9, 1 - f * 0.4); col.position.y = y + col.scale.y * 0.5; m.opacity = 0.6 * (1 - f); } });
+    const p = this.p; if (Math.hypot(p.x - x, p.z - z) < r + 0.3 && p.y < y + 2.5 && p.y > y - 3) { this.hurt(dmg); p.vy = 11; p.grounded = false; this.shake = Math.max(this.shake, 0.5); }
+  }
+  slamWave(x, y, z, speed, dmg, owner) {
+    this.sfx.slam(); this.shake = Math.max(this.shake, 0.7); this.water.burst(x, y + 0.3, z, 60, 10, 0.8, 0.25, 0xbfe9ff, 12, 3);
+    const rm = new THREE.MeshBasicMaterial({ color: 0xff7a2a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }), ring = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 64), rm);
+    ring.rotation.x = -Math.PI / 2; ring.position.set(x, y + 0.15, z);
+    const wm = new THREE.MeshBasicMaterial({ color: 0x66d0ff, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }), wall = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.9, 56, 1, true), wm); wall.position.set(x, y + 0.45, z);
+    let hit = false;
+    this.addFx({ objs: [ring, wall], dur: 2.3, owner, tick: (f, dt, fx) => {
+      const r = 1 + speed * fx.t, p = this.p; ring.scale.setScalar(r); wall.scale.set(r, 1, r); rm.opacity = 0.9 * (1 - f * 0.6); wm.opacity = 0.4 * (1 - f * 0.6);
+      if (!hit && Math.abs(Math.hypot(p.x - x, p.z - z) - r) < 1.0 + PLAYER_R && p.y < y + 0.95 && p.y > y - 4) { hit = true; this.hurt(dmg); const d = Math.hypot(p.x - x, p.z - z) || 1; p.vx += ((p.x - x) / d) * 8; p.vz += ((p.z - z) / d) * 8; p.vy = Math.max(p.vy, 5); p.grounded = false; }
+    } });
+  }
+  bossFan(e, off) {
+    const ph = e.phase, n = (ph === 1 ? 7 : ph === 2 ? 9 : 13) + (e.bossLvl >= 2 ? 2 : 0), dm = this.bossDmg(e);
+    for (let i = 0; i < n; i++) this.shootBolt(e, (i - (n - 1) / 2 + off) * 0.15, 10.5 + ph * 1.2, Math.round(11 * dm));
+    this.shake = Math.max(this.shake, 0.25);
+  }
+  bossShield(e) {
+    this.cleanupBoss(e); e.phase++; e.invuln = true; e.act = null; e.actCd = 2.2; e.speedMul = 1; this.sfx.shield(); this.shake = 0.8;
+    const count = 3 + (e.phase === 3 ? 1 : 0) + (e.bossLvl >= 3 ? 1 : 0), pos = e.group.position, a0 = Math.random() * 6.28; e.pylons = []; e.links = [];
+    for (let i = 0; i < count; i++) {
+      const a = a0 + (i / count) * 6.283, d = 11 + Math.random() * 4; let x = clamp(pos.x + Math.cos(a) * d, -MAPX + 4, MAPX - 4), z = clamp(pos.z + Math.sin(a) * d, MAPZN + 4, MAPZP - 4);
+      const gy = this.world.col.groundAt(x, z, pos.y + 3, 0.1), py = this.spawnEnemy('pylon', { x, z, base: gy }, e.bossLvl); py.boss = e; e.pylons.push(py);
+      const lm = this.makeBeam(0xffe45a); lm.material.opacity = 0.5; this.scene.add(lm); e.links.push({ mesh: lm, py });
+    }
+    this.memes.banner('🛡️', 'БАРЬЕР ПОВЕЛИТЕЛЯ', 'Фаза ' + (e.phase === 2 ? 'II' : 'III') + ': боссу не навредить, пока целы насосы-кристаллы!');
+    this.radio('Тётя Люда', 'Он закрылся барьером! Ломай жёлтые насосы — они качают ему силу!');
+    this.flatRing(pos.x, pos.y, pos.z, 1, 18, 1.0, 0xffe45a, 0.9);
+  }
+  bossBreak(e) {
+    this.cleanupBoss(e); e.invuln = false; e.stunT = 3.4; e.act = null; e.actCd = 1.2; e.speedMul = 1; this.sfx.shieldBreak(); this.shake = 0.9;
+    const pos = e.group.position; this.sparks.burst(pos.x, pos.y + 3.4, pos.z, 80, 12, 0.9, 0.4, 0xffe45a); this.flatRing(pos.x, pos.y, pos.z, 1, 16, 0.8, 0xffffff, 0.9);
+    this.memes.banner('💥', 'БАРЬЕР СЛОМАН!', 'Босс оглушён — самое время бить в ядро! (урон ×1.3)');
+  }
+  cleanupBoss(e) {
+    for (const l of e.links || []) { this.scene.remove(l.mesh); l.mesh.material.dispose(); } e.links = [];
+    if (e.act && e.act.mesh) { this.scene.remove(e.act.mesh); e.act.mesh.material.dispose(); }
+    if (e.act && e.act.mesh2) { this.scene.remove(e.act.mesh2); e.act.mesh2.material.dispose(); }
+  }
+  endAct(e) { if (e.act) { if (e.act.mesh) { this.scene.remove(e.act.mesh); e.act.mesh.material.dispose(); } if (e.act.mesh2) { this.scene.remove(e.act.mesh2); e.act.mesh2.material.dispose(); } } e.act = null; e.actCd = Math.max(0.7, 2.5 - 0.35 * e.phase) * (e.invuln ? 0.6 : 1); }
+  bossStartAct(e) {
+    const ph = e.phase; let pool;
+    if (e.invuln) pool = ['fan', 'geysers', 'fan', 'adds', 'geysers'];
+    else if (ph === 1) pool = ['fan', 'slam', 'geysers', 'slam', 'fan'];
+    else if (ph === 2) pool = ['fan', 'slam', 'geysers', 'dash', 'spiral', 'adds'];
+    else pool = ['fan', 'slam', 'geysers', 'dash', 'spiral', 'beam', 'beam', 'adds'];
+    pool = pool.filter((t) => t !== e.lastAct); const type = pick(pool); e.lastAct = type; e.act = { type, t: 0 }; this.sfx.warn();
+  }
+  updateBoss(e, dt, dist) {
+    const p = this.p, pos = e.group.position, dm = this.bossDmg(e), ph = e.phase;
+    e.armTarget = 0;
+    if (e.pendingShield) { e.pendingShield = false; this.bossShield(e); }
+    for (const l of e.links || []) { if (l.py.state === 'dying') { l.mesh.visible = false; continue; } this.setBeam(l.mesh, this.corePos(l.py), this.corePos(e), 0.12 + Math.sin(this.time * 12) * 0.04); }
+    if (e.invuln && !e.pylons.some((y) => y.state === 'alive' || y.state === 'spawning')) this.bossBreak(e);
+    if (e.stunT > 0) { e.stunT -= dt; e.freeze = true; e.armPose += (0 - e.armPose) * Math.min(1, dt * 6); if (Math.random() < 0.3) this.sparks.emit(pos.x + rand(-1.5, 1.5), pos.y + 4 + rand(0, 1), pos.z + rand(-1.5, 1.5), 0, 2, 0, 0.5, 0.2, 0xffe45a); return; }
+    if (!e.act) { e.actCd -= dt; e.armPose += (0 - e.armPose) * Math.min(1, dt * 6); if (e.actCd <= 0) this.bossStartAct(e); return; }
+    const a = e.act; a.t += dt; const cy = pos.y + e.def.core.y;
+    switch (a.type) {
+      case 'fan': e.freeze = true; e.armTarget = Math.min(1, a.t / 0.8);
+        if (!a.f1 && a.t >= 0.8) { a.f1 = true; this.bossFan(e, 0); }
+        if (ph === 3 && !a.f2 && a.t >= 1.3) { a.f2 = true; this.bossFan(e, 0.5); }
+        if (a.t >= (ph === 3 ? 1.8 : 1.3)) this.endAct(e); break;
+      case 'slam': e.freeze = true; e.armTarget = Math.min(1, a.t / 0.9);
+        if (!a.f1 && a.t >= 0.9) { a.f1 = true; this.slamWave(pos.x, pos.y, pos.z, 15, Math.round(26 * dm), e); }
+        if (ph === 3 && !a.f2 && a.t >= 1.5) { a.f2 = true; this.slamWave(pos.x, pos.y, pos.z, 15, Math.round(26 * dm), e); }
+        if (a.t >= (ph === 3 ? 2.0 : 1.4)) this.endAct(e); break;
+      case 'geysers': e.freeze = true; e.armTarget = a.t < 0.5 ? 1 : 0;
+        if (!a.f1) {
+          a.f1 = true; const n = 3 + ph * 2 + (e.bossLvl - 1), delay = ph === 3 ? 1.0 : 1.3, sp = Math.hypot(p.vx, p.vz) > 1 ? 1 : 0;
+          for (let i = 0; i < n; i++) {
+            let x, z; if (i === 0) { x = p.x; z = p.z; } else if (i === 1) { x = p.x + p.vx * 1.1; z = p.z + p.vz * 1.1; } else { const an = Math.random() * 6.28, d = 2 + Math.random() * 7; x = p.x + Math.cos(an) * d; z = p.z + Math.sin(an) * d; }
+            x = clamp(x, -MAPX + 2, MAPX - 2); z = clamp(z, MAPZN + 2, MAPZP - 2); const y = this.world.col.groundAt(x, z, p.y + 1, 0.1);
+            this.telegraph(x, y, z, 2.8, delay, 0xff4a3a, () => this.geyser(x, y, z, 2.8, Math.round(24 * dm), e), e);
+          }
+        }
+        if (a.t >= 0.8) this.endAct(e); break;
+      case 'dash': {
+        if (!a.init) { a.init = true; const m = new THREE.Mesh(GEO.box, new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: 0.35, depthWrite: false })); m.userData.shared = true; this.scene.add(m); a.mesh = m; a.dx = 0; a.dz = 1; }
+        if (a.t < 0.6) { const l = Math.hypot(p.x - pos.x, p.z - pos.z) || 1; a.dx = (p.x - pos.x) / l; a.dz = (p.z - pos.z) / l; }
+        e.freeze = true; e.armTarget = 0.5;
+        if (a.t < 1.05) { a.mesh.position.set(pos.x + a.dx * 16, pos.y + 0.12, pos.z + a.dz * 16); a.mesh.scale.set(4.6, 0.05, 32); a.mesh.rotation.y = Math.atan2(a.dx, a.dz); a.mesh.material.opacity = 0.25 + 0.3 * Math.abs(Math.sin(a.t * 18)); }
+        else if (a.t < 1.9) {
+          if (!a.go) { a.go = true; this.sfx.roar(); a.mesh.visible = false; } e.freeze = true;
+          const before = pos.x + pos.z; this.world.col.moveCircle(pos, a.dx * 28 * dt, a.dz * 28 * dt, e.def.radius, e.def.height, pos.y + STEP); pos.x = clamp(pos.x, -MAPX + 2, MAPX - 2); pos.z = clamp(pos.z, MAPZN + 2, MAPZP - 2);
+          pos.y += clamp(this.world.col.groundAt(pos.x, pos.z, pos.y + STEP, 0.05) - pos.y, -14 * dt, 6 * dt);
+          this.water.burst(pos.x, pos.y + 0.4, pos.z, 4, 5, 0.5, 0.35, 0xbfe9ff, 8, 1); this.shake = Math.max(this.shake, 0.25);
+          if (!a.hit && Math.hypot(p.x - pos.x, p.z - pos.z) < e.def.radius + 0.9 && Math.abs(p.y - pos.y) < 2.6) { a.hit = true; this.hurt(Math.round(34 * dm)); p.vx += a.dx * 14; p.vz += a.dz * 14; p.vy = 7; p.grounded = false; }
+        } else { e.stunT = 1.8; this.endAct(e); e.actCd = 1.0; }
+        break;
+      }
+      case 'spiral': {
+        e.freeze = true; e.armTarget = 0.4; if (!a.init) { a.init = true; a.ang = Math.random() * 6.28; a.dir = Math.random() < 0.5 ? 1 : -1; a.em = 0.3; }
+        a.ang += a.dir * 2.1 * dt; a.em -= dt;
+        if (a.em <= 0) { a.em = ph === 3 ? 0.1 : 0.13; const arms = ph === 2 ? 2 : 4, y = p.y + 0.9; for (let k = 0; k < arms; k++) { const an = a.ang + (k / arms) * 6.283; this.fireBolt(pos.x + Math.sin(an) * 2.4, y, pos.z + Math.cos(an) * 2.4, Math.sin(an), 0, Math.cos(an), 8.5, Math.round(8 * dm), 1); } }
+        if (a.t >= (ph === 3 ? 5.2 : 4.4)) this.endAct(e); break;
+      }
+      case 'beam': {
+        e.freeze = true; e.armTarget = 0.7;
+        if (!a.init) { a.init = true; a.th = Math.atan2(p.x - pos.x, p.z - pos.z); a.sg = Math.random() < 0.5 ? 1 : -1; a.cd = 0; const m = new THREE.Mesh(GEO.box, new THREE.MeshBasicMaterial({ color: 0xff3a3a, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false })); m.userData.shared = true; this.scene.add(m); a.mesh = m; }
+        const len = 36; let th = a.th;
+        if (a.t < 0.7) { a.th = Math.atan2(p.x - pos.x, p.z - pos.z); th = a.th; }
+        if (a.t >= 1.2) { if (!a.go) { a.go = true; this.sfx.laser(); } a.th += a.sg * (1.0 + 0.1 * e.bossLvl) * dt; th = a.th; }
+        const sweeping = a.go, thick = sweeping ? 0.6 : 0.12;
+        a.mesh.position.set(pos.x + Math.sin(th) * len / 2, pos.y + 0.35, pos.z + Math.cos(th) * len / 2); a.mesh.scale.set(thick, thick, len); a.mesh.rotation.y = th;
+        a.mesh.material.opacity = sweeping ? 0.85 : 0.35 + 0.25 * Math.sin(a.t * 20);
+        if (sweeping) {
+          a.cd -= dt; const rx = p.x - pos.x, rz = p.z - pos.z, along = rx * Math.sin(th) + rz * Math.cos(th), perp = Math.abs(rx * Math.cos(th) - rz * Math.sin(th));
+          if (Math.random() < 0.7) { const t = Math.random() * len; this.sparks.emit(pos.x + Math.sin(th) * t, pos.y + 0.4, pos.z + Math.cos(th) * t, rand(-1, 1), rand(1, 3), rand(-1, 1), 0.4, 0.3, 0xff6a5a); }
+          if (a.cd <= 0 && along > 0 && along < len && perp < 0.3 + PLAYER_R + 0.15 && p.y < pos.y + 0.7 && p.y > pos.y - 4) { a.cd = 0.6; this.hurt(Math.round(20 * dm)); p.vy = Math.max(p.vy, 4); this.shake = Math.max(this.shake, 0.4); }
+        }
+        if (a.t >= 1.2 + 5.4) { this.endAct(e); e.actCd = 1.4; }
+        break;
+      }
+      case 'adds': e.freeze = true; e.armTarget = 1;
+        if (!a.f1 && a.t >= 0.8) {
+          a.f1 = true; if (this.enemies.filter((o) => o.state !== 'dying').length < 18) { const n = 2 + (ph >= 3 ? 2 : 0); for (let i = 0; i < n; i++) { const an = (i / n) * 6.28 + Math.random(), x = pos.x + Math.cos(an) * 5, z = pos.z + Math.sin(an) * 5; this.spawnEnemy(i % 2 ? 'drop' : 'elemental', { x, z, base: pos.y }); } this.sfx.roar(); }
+        }
+        if (a.t >= 1.1) this.endAct(e); break;
+    }
+    e.armPose += (e.armTarget - e.armPose) * Math.min(1, dt * 8);
+  }
+
+  /* ── интерфейс ── */
+  setText(el, v) { if (el._v !== v) { el._v = v; el.textContent = v; } }
+  updateHud() {
+    const u = this.ui, alive = this.enemies.filter((e) => e.state !== 'dying' && e.kind !== 'pylon').length + this.queue.length;
+    this.setText(u.wave, this.wave); this.setText(u.rem, alive); this.setText(u.score, this.score); this.setText(u.kills, this.kills); this.setText(u.rub, this.runEarnings());
+    const hp = Math.ceil(this.hp); this.setText(u.hpnum, hp); u.hpfill.style.width = (this.hp / this.maxHp) * 100 + '%'; u.hpfill.classList.toggle('low', this.hp < this.maxHp * 0.3); u.low.classList.toggle('on', this.hp < this.maxHp * 0.3);
+    const sc = SHOCK_CD - 1.2 * Save.d.perks.shock; u.shockfill.style.width = (1 - this.shockT / sc) * 100 + '%'; u.shockfill.classList.toggle('rdy', this.shockT <= 0);
+    const W = WEAPONS[this.cur], S = this.ws[this.cur]; this.setText(u.wname, W.name); u.wname.style.setProperty('--wc', W.css); $('wbox').style.setProperty('--wc', W.css);
+    this.setText(u.mag, S.mag); this.setText(u.res, '/ ' + S.res); this.setText(u.reload, this.reloadT > 0 ? 'ПЕРЕЗАРЯДКА…' : S.mag === 0 && S.res === 0 ? 'НЕТ ПАТРОНОВ' : '');
+    this.slotEls.forEach((el, i) => { const s = this.ws[i], on = (this.pending ?? this.cur) === i; el.classList.toggle('on', on); el.classList.toggle('empty', s.mag === 0 && s.res === 0); const t = s.mag + '/' + s.res, ie = el.lastChild; if (ie._v !== t) { ie._v = t; ie.textContent = t; } });
+    const boss = this.enemies.find((e) => e.kind === 'boss' && e.state !== 'dying');
+    if (boss) {
+      u.bossbar.classList.remove('off'); this.setText(u.bossname, 'ПОВЕЛИТЕЛЬ ПОТОКА · ФАЗА ' + ['I', 'II', 'III'][boss.phase - 1]); u.bossfill.style.width = Math.max(0, (boss.hp / boss.maxHp) * 100) + '%'; u.bossfill.classList.toggle('sh', boss.invuln);
+      const n = boss.pylons ? boss.pylons.filter((y) => y.state === 'alive' || y.state === 'spawning').length : 0;
+      this.setText(u.bosssub, boss.invuln ? '🛡 БАРЬЕР! СЛОМАЙ НАСОСЫ: ' + n : boss.stunT > 0 ? '💥 ОГЛУШЁН — БЕЙ В ЯДРО!' : boss.act && boss.act.type === 'beam' ? '⚠ ЛАЗЕР — ПРЫГАЙ!' : boss.act && boss.act.type === 'slam' ? '⚠ ВОЛНА — ПРЫГАЙ!' : boss.act && boss.act.type === 'dash' ? '⚠ РЫВОК — УВОРАЧИВАЙ!' : boss.act && boss.act.type === 'geysers' ? '⚠ ГЕЙЗЕРЫ — УХОДИ С КРУГОВ!' : '');
+    } else u.bossbar.classList.add('off');
+  }
+  drawRadar() {
+    const cv = this.radar, ctx = cv.getContext('2d'), W = cv.width, c = W / 2, range = 40, sc = c / range;
+    ctx.clearRect(0, 0, W, W); ctx.save(); ctx.beginPath(); ctx.arc(c, c, c - 1, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = 'rgba(6,40,44,0.66)'; ctx.fillRect(0, 0, W, W); ctx.strokeStyle = 'rgba(120,230,230,0.18)'; ctx.lineWidth = 1;
+    for (const r of [range / 3, (2 * range) / 3]) { ctx.beginPath(); ctx.arc(c, c, r * sc, 0, Math.PI * 2); ctx.stroke(); }
+    const cs = Math.cos(this.yaw), sn = Math.sin(this.yaw);
+    const toScreen = (wx, wz) => { const rx = wx - this.p.x, rz = wz - this.p.z, fx = rx * -sn + rz * -cs, sx = rx * cs + rz * -sn; return [c + sx * sc, c - fx * sc]; };
+    for (const r of this.world.radar) { ctx.fillStyle = r.f; ctx.beginPath(); [[r.x0, r.z0], [r.x1, r.z0], [r.x1, r.z1], [r.x0, r.z1]].forEach(([x, z], i) => { const [sx, sy] = toScreen(x, z); if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy); }); ctx.closePath(); ctx.fill(); }
+    for (const e of this.enemies) {
+      if (e.state === 'dying') continue; let [sx, sy] = toScreen(e.group.position.x, e.group.position.z); const dx = sx - c, dy = sy - c, d = Math.hypot(dx, dy); let a = 1;
+      if (d > c - 5) { sx = c + (dx / d) * (c - 5); sy = c + (dy / d) * (c - 5); a = 0.55; }
+      ctx.globalAlpha = a; ctx.fillStyle = e.def.radar; ctx.beginPath(); ctx.arc(sx, sy, e.kind === 'boss' ? 6 : e.kind === 'golem' ? 4.5 : e.kind === 'elemental' || e.kind === 'pylon' ? 3.5 : 2.5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    for (const pk of this.memes.pickups) { const [sx, sy] = toScreen(pk.sprite.position.x, pk.sprite.position.z); ctx.fillStyle = PICKS[pk.kind].color; ctx.fillRect(sx - 2, sy - 2, 4, 4); }
+    if (this.memes.petro) { const [sx, sy] = toScreen(this.memes.petro.pos.x, this.memes.petro.pos.z); ctx.fillStyle = '#ffd21f'; ctx.beginPath(); ctx.arc(sx, sy, 3.5, 0, 6.3); ctx.fill(); }
+    ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.beginPath(); ctx.moveTo(c, c); ctx.arc(c, c, c, -Math.PI / 2 - 0.65, -Math.PI / 2 + 0.65); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(c, c - 6); ctx.lineTo(c - 4.5, c + 4); ctx.lineTo(c + 4.5, c + 4); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+}
+
+window.__game = new Game();
+</script>
+</body>
 </html>
+
