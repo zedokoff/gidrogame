@@ -1,11 +1,10 @@
-
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GameRenderer } from "@/game/render";
 import { Sim } from "@/game/sim";
 import { Snow } from "@/game/snow";
 import { Bot } from "@/game/ai";
-import { CLIMB_TIME, CRUSH_V, GameState, Input, MIN_HIT, SHOVEL_MAX, newInput } from "@/game/types";
+import { CLIMB_TIME, CRUSH_V, Input, MIN_HIT, SHOVEL_MAX, newInput } from "@/game/types";
 import { HELP, Session } from "./Menu";
 
 interface Hud {
@@ -58,31 +57,27 @@ function Bar({ v, color, label }: { v: number; color: string; label: string }) {
   );
 }
 
-export default function Game({ session, onExit }: { session: Session; onExit: (msg?: string) => void }) {
+export default function Game({ session, onExit }: { session: Session; onExit: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [hud, setHud] = useState<Hud>(emptyHud);
   const [locked, setLocked] = useState(false);
   const [showHelp, setShowHelp] = useState(true);
   const lockedRef = useRef(false);
-  const exitRef = useRef(onExit);
-  exitRef.current = onExit;
-
-  const isHost = session.mode !== "guest";
-  const mine = isHost ? 0 : 1;
+  const [waiting, setWaiting] = useState(session.mode === "online");
+  const mine = session.mode === "ai" ? 0 : session.id;
 
   useEffect(() => {
     const canvas = canvasRef.current!;
-    const localId = isHost ? 0 : 1;
-    const peer = session.peer;
-    const sim = isHost ? new Sim(session.seed, session.water, session.shovel) : null;
-    const bot = session.mode === "ai" ? new Bot(1) : null;
+    const localId = mine;
+    const peer = session.mode === "online" ? session.peer : null;
+    const sim = session.mode === "ai" ? new Sim(session.seed, session.water, session.shovel) : null;
+    const bot = sim ? new Bot(1) : null;
     const snow = sim ? sim.snow : new Snow(session.seed);
-    const renderer = new GameRenderer(canvas, snow, localId, !isHost);
+    const renderer = new GameRenderer(canvas, snow, localId, !!peer);
     const input: Input = newInput(localId === 0 ? -Math.PI / 2 : Math.PI / 2);
     const keys: Record<string, boolean> = {};
-    let guestState: GameState | null = null;
-    let lastT = -1;
-    let evBuf: any[] = [];
+    let networkState = session.mode === "online" ? session.state : null;
+    let running = false;
     let alive = true;
     let ping = -1;
     const msgs: { t: number; s: string }[] = [];
@@ -100,28 +95,30 @@ export default function Game({ session, onExit }: { session: Session; onExit: (m
     };
 
     if (peer) {
-      peer.onClose = () => {
-        if (alive) exitRef.current(isHost ? "Соперник отключился" : "Хост закрыл игру или связь потеряна");
-      };
-      peer.setHandler((m) => {
-        if (m.t === "in" && sim) sim.inputs[1] = m.i;
-        else if (m.t === "ping") peer.sendU({ t: "pong", ts: m.ts });
-        else if (m.t === "pong") ping = Math.round(performance.now() - m.ts);
-        else if (m.t === "s" && !isHost) {
-          if (m.s.t > lastT) {
-            lastT = m.s.t;
-            guestState = m.s;
-          }
-        } else if (m.t === "e" && !isHost) {
-          renderer.applyEvents(m.e, true);
-          handleEvents(m.e);
+      peer.onMessage = m => {
+        if (m.type === "pong") ping = Math.round(performance.now() - m.time);
+        if (m.type !== "frame" || !networkState) return;
+        if (!running) {
+          running = true;
+          setWaiting(false);
         }
-      });
+        // Восстановление снега зависит от времени симуляции, а не от частоты кадров.
+        snow.regrow(m.state.t - networkState.t);
+        networkState = m.state;
+        renderer.applyEvents(m.events, true);
+        handleEvents(m.events);
+      };
     }
 
     // ---------- ввод ----------
+    let firstMove = true;
     const onMouseMove = (e: MouseEvent) => {
       if (document.pointerLockElement !== canvas) return;
+      // Некоторые браузеры при захвате указателя сообщают скачок от кнопки к началу окна.
+      if (firstMove) {
+        firstMove = false;
+        if (Math.hypot(e.movementX, e.movementY) > 200) return;
+      }
       input.yaw -= e.movementX * 0.0022;
       input.pitch = Math.max(-1.5, Math.min(1.5, input.pitch - e.movementY * 0.0022));
     };
@@ -141,7 +138,7 @@ export default function Game({ session, onExit }: { session: Session; onExit: (m
       else if (e.button === 2) input.rmb = false;
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.repeat) return;
+      if (e.repeat || !lockedRef.current) return;
       keys[e.code] = true;
       if (e.code === "Space") {
         input.jumpC++;
@@ -159,12 +156,18 @@ export default function Game({ session, onExit }: { session: Session; onExit: (m
       for (const k of Object.keys(keys)) keys[k] = false;
       input.lmb = false;
       input.rmb = false;
+      input.mx = input.mz = 0;
+      input.sprint = input.jump = input.use = false;
+      if (running) peer?.send({ type: "input", input });
     };
     const onLock = () => {
       const l = document.pointerLockElement === canvas;
       lockedRef.current = l;
       setLocked(l);
-      if (!l) onBlur();
+      if (!l) {
+        firstMove = true;
+        onBlur();
+      } else if (!running) peer?.send({ type: "ready" });
     };
     const onCtx = (e: Event) => e.preventDefault();
     const onResize = () => renderer.resize();
@@ -181,9 +184,8 @@ export default function Game({ session, onExit }: { session: Session; onExit: (m
     // ---------- цикл ----------
     let last = performance.now();
     let acc = 0;
-    let sendT = 0;
+    let lastSent = -Infinity;
     let hudT = 0;
-    let pingT = 0;
     let raf = 0;
     const STEP = 1 / 60;
 
@@ -198,10 +200,10 @@ export default function Game({ session, onExit }: { session: Session; onExit: (m
       input.use = !!keys["KeyE"];
       input.jump = !!keys["Space"];
 
-      let state: GameState | null = null;
+      let state = networkState;
       if (sim) {
         sim.inputs[0] = input;
-        const paused = !peer && !lockedRef.current; // тренировка встаёт на паузу вместе с меню
+        const paused = !lockedRef.current; // тренировка встаёт на паузу вместе с меню
         if (bot && !paused) sim.inputs[1] = bot.step(sim.s, dt);
         if (!paused) {
           acc += dt;
@@ -217,26 +219,10 @@ export default function Game({ session, onExit }: { session: Session; onExit: (m
         sim.events = [];
         renderer.applyEvents(evs, false);
         handleEvents(evs);
-        if (peer) evBuf.push(...evs);
         state = sim.s;
-        sendT += dt;
-        if (peer && sendT >= 1 / 30) {
-          sendT = 0;
-          peer.sendU({ t: "s", s: sim.s });
-          if (evBuf.length) {
-            peer.sendR({ t: "e", e: evBuf });
-            evBuf = [];
-          }
-        }
-      } else {
-        snow.regrow(dt);
-        peer?.sendU({ t: "in", i: input });
-        pingT += dt;
-        if (pingT > 1) {
-          pingT = 0;
-          peer?.sendU({ t: "ping", ts: performance.now() });
-        }
-        state = guestState;
+      } else if (peer && running && now - lastSent >= 15) {
+        lastSent = now;
+        peer.send({ type: "input", input });
       }
 
       if (state) {
@@ -302,7 +288,7 @@ export default function Game({ session, onExit }: { session: Session; onExit: (m
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
-      peer?.close();
+      if (peer) peer.onMessage = () => {};
       document.removeEventListener("mousemove", onMouseMove);
       document.removeEventListener("mousedown", onMouseDown);
       document.removeEventListener("mouseup", onMouseUp);
@@ -315,7 +301,7 @@ export default function Game({ session, onExit }: { session: Session; onExit: (m
       if (document.pointerLockElement === canvas) document.exitPointerLock();
       renderer.dispose();
     };
-  }, [session, isHost]);
+  }, [session, mine]);
 
   const lock = useCallback(() => {
     canvasRef.current?.requestPointerLock();
@@ -328,7 +314,7 @@ export default function Game({ session, onExit }: { session: Session; onExit: (m
   };
   const stateText =
     hud.st === 1 ? "Вы упали!" : hud.st === 2 ? "Вас выбили… возрождение" : hud.st === 3 ? `Вас впечатало в ком! Возрождение через ${Math.ceil(hud.stT)}` : "";
-  const title = session.mode === "ai" ? "Тренировка: ты — зелёный, соперник — ИИ" : isHost ? "Ты — зелёный (хост)" : "Ты — оранжевый";
+  const title = session.mode === "ai" ? "Тренировка: ты — зелёный, соперник — ИИ" : mine === 0 ? "Ты — зелёный" : "Ты — оранжевый";
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-black font-mono text-white select-none">
@@ -382,13 +368,13 @@ export default function Game({ session, onExit }: { session: Session; onExit: (m
 
       <div className="pointer-events-none absolute left-1/2 top-3 flex -translate-x-1/2 items-center gap-4 text-xs font-black">
         <div className="text-right">
-          <div className="mb-1 text-[#69db7c]">ЗЕЛЁНЫЕ {mine === 0 ? "(ты)" : session.mode === "ai" ? "" : ""}</div>
+          <div className="mb-1 text-[#69db7c]">ЗЕЛЁНЫЕ {mine === 0 ? "(ты)" : ""}</div>
           <div className="h-4 w-56 border-2 border-black bg-[#1a2038]">
             <div className="ml-auto h-full bg-[#37b24d]" style={{ width: `${hud.g0 * 100}%` }} />
           </div>
           <div className="mt-0.5 text-[10px] text-white/70">{hud.g0down ? "крепость разрушена" : "крепость"}</div>
         </div>
-        <div className="border-2 border-black bg-black/60 px-3 py-1 text-xl">
+        <div className="shrink-0 whitespace-nowrap border-2 border-black bg-black/60 px-3 py-1 text-xl">
           {hud.sc[0]} : {hud.sc[1]}
         </div>
         <div>
@@ -403,7 +389,7 @@ export default function Game({ session, onExit }: { session: Session; onExit: (m
       </div>
 
       <div className="pointer-events-none absolute right-3 top-3 text-right text-[11px] text-white/70">
-        {session.mode === "ai" ? "Тренировка" : hud.ping >= 0 ? `пинг ${hud.ping} мс` : isHost ? "хост" : "гость"}
+        {session.mode === "ai" ? "Тренировка" : hud.ping >= 0 ? `пинг ${hud.ping} мс` : "Онлайн"}
       </div>
 
       <div className="pointer-events-none absolute left-1/2 top-24 w-[34rem] max-w-[90vw] -translate-x-1/2 space-y-1 text-center text-sm">
@@ -474,6 +460,12 @@ export default function Game({ session, onExit }: { session: Session; onExit: (m
         )}
       </div>
 
+      {locked && waiting && (
+        <div role="status" className="pointer-events-none absolute left-1/2 top-1/3 -translate-x-1/2 border-2 border-[#9db2d8] bg-[#0c1433] px-5 py-3 text-center font-bold text-[#ffe066]">
+          Ждём, пока соперник нажмёт «Играть»…
+        </div>
+      )}
+
       {showHelp && locked && (
         <div className="pointer-events-none absolute bottom-4 left-1/2 hidden w-[32rem] -translate-x-1/2 bg-black/50 p-2 text-[11px] leading-4 text-white/80 xl:block">
           <p><b className="text-white">ПКМ</b> — катить / лопата: набрать, блок / вода: полить, заморозить</p>
@@ -502,7 +494,11 @@ export default function Game({ session, onExit }: { session: Session; onExit: (m
                 Выйти
               </button>
             </div>
-            {session.mode === "ai" && <p className="mt-3 text-[11px] text-[#8aa0d0]">В тренировке игра ставится на паузу, пока открыто это меню.</p>}
+            <p className="mt-3 text-xs text-[#a5d8ff]">
+              {session.mode === "ai" ? "В тренировке игра ставится на паузу, пока открыто это меню."
+                : waiting ? "Матч начнётся, когда оба нажмут «Играть». На подготовку есть 2 минуты."
+                : "Онлайн-матч продолжается. При выходе игра завершится для обоих."}
+            </p>
           </div>
         </div>
       )}
