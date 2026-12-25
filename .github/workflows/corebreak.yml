@@ -1,0 +1,45 @@
+name: COREBREAK
+
+on:
+  push:
+    paths:
+      - 'corebreak/**'
+      - '.github/workflows/corebreak.yml'
+  pull_request:
+    paths:
+      - 'corebreak/**'
+      - '.github/workflows/corebreak.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Получить исходники
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Подготовить Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Проверить кампанию и собрать автономную игру
+        working-directory: corebreak
+        run: npm run check
+      - name: Открыть автономный файл в Chrome и проверить запуск боя
+        working-directory: corebreak
+        run: npm run test:browser
+      - name: Сохранить готовую игру
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: COREBREAK
+          path: corebreak/release/COREBREAK-Overdrive.html
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 30
+

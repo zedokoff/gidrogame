@@ -1,0 +1,13 @@
+{
+  "name": "corebreak",
+  "private": true,
+  "version": "2.0.0",
+  "description": "COREBREAK — пиксельный 2.5D-шутер для браузера",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test:browser": "node test/browser.mjs",
+    "test": "node --test test/campaign.test.cjs",
+    "check": "npm test && npm run build"
+  }
+}
